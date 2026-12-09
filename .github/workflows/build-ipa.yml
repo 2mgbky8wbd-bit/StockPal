@@ -1,0 +1,38 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project StockPal.xcodeproj \
+            -target StockPal \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R "build/Build/Products/Release-iphoneos/StockPal.app" build/Payload/
+          cd build
+          zip -qry ../StockPal-unsigned.ipa Payload
+          ls -la ../StockPal-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StockPal-unsigned-IPA
+          path: StockPal-unsigned.ipa
