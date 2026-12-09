@@ -1,0 +1,272 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objectVersion = 56;
+	classes = {
+	};
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1000000000000000000000A1 /* StockPalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B1 /* StockPalApp.swift */; };
+		1000000000000000000000A2 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B2 /* Models.swift */; };
+		1000000000000000000000A3 /* DataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B3 /* DataService.swift */; };
+		1000000000000000000000A4 /* AnalysisEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B4 /* AnalysisEngine.swift */; };
+		1000000000000000000000A5 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B5 /* NotificationManager.swift */; };
+		1000000000000000000000A6 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B6 /* AppStore.swift */; };
+		1000000000000000000000A7 /* HoldingsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B7 /* HoldingsListView.swift */; };
+		1000000000000000000000A8 /* StockDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B8 /* StockDetailView.swift */; };
+		1000000000000000000000A9 /* AddHoldingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000B9 /* AddHoldingView.swift */; };
+		1000000000000000000000AA /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000000BB /* UserNotifications.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1000000000000000000000B1 /* StockPalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockPalApp.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B3 /* DataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataService.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B4 /* AnalysisEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisEngine.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B5 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B6 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B7 /* HoldingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsListView.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B8 /* StockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailView.swift; sourceTree = "<group>"; };
+		1000000000000000000000000B9 /* AddHoldingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddHoldingView.swift; sourceTree = "<group>"; };
+		1000000000000000000000BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1000000000000000000000000BB /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		1000000000000000000000000BC /* StockPal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockPal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1000000000000000000000CA2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1000000000000000000000AA /* UserNotifications.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1000000000000000000000CB1 = {
+			isa = PBXGroup;
+			children = (
+				1000000000000000000000CB2 /* StockPal */,
+				1000000000000000000000CB3 /* Frameworks */,
+				1000000000000000000000CB4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1000000000000000000000CB2 /* StockPal */ = {
+			isa = PBXGroup;
+			children = (
+				1000000000000000000000000B1 /* StockPalApp.swift */,
+				1000000000000000000000000B2 /* Models.swift */,
+				1000000000000000000000000B3 /* DataService.swift */,
+				1000000000000000000000000B4 /* AnalysisEngine.swift */,
+				1000000000000000000000000B5 /* NotificationManager.swift */,
+				1000000000000000000000000B6 /* AppStore.swift */,
+				1000000000000000000000000B7 /* HoldingsListView.swift */,
+				1000000000000000000000000B8 /* StockDetailView.swift */,
+				1000000000000000000000000B9 /* AddHoldingView.swift */,
+				1000000000000000000000000BA /* Info.plist */,
+			);
+			path = StockPal;
+			sourceTree = "<group>";
+		};
+		1000000000000000000000CB3 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				1000000000000000000000000BB /* UserNotifications.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		1000000000000000000000000CB4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1000000000000000000000000BC /* StockPal.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1000000000000000000000CC1 /* StockPal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1000000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */;
+			buildPhases = (
+				1000000000000000000000CA1 /* Sources */,
+				1000000000000000000000CA2 /* Frameworks */,
+				1000000000000000000000CA3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StockPal;
+			productName = StockPal;
+			productReference = 1000000000000000000000BC /* StockPal.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1000000000000000000000CE1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 1000000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh-Hans;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				zh-Hans,
+			);
+			mainGroup = 1000000000000000000000CB1;
+			productRefGroup = 1000000000000000000000CB4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1000000000000000000000CC1 /* StockPal */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1000000000000000000000CA3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1000000000000000000000CA1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1000000000000000000000A1 /* StockPalApp.swift in Sources */,
+				1000000000000000000000A2 /* Models.swift in Sources */,
+				1000000000000000000000A3 /* DataService.swift in Sources */,
+				1000000000000000000000A4 /* AnalysisEngine.swift in Sources */,
+				1000000000000000000000A5 /* NotificationManager.swift in Sources */,
+				1000000000000000000000A6 /* AppStore.swift in Sources */,
+				1000000000000000000000A7 /* HoldingsListView.swift in Sources */,
+				1000000000000000000000A8 /* StockDetailView.swift in Sources */,
+				1000000000000000000000A9 /* AddHoldingView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1000000000000000000000D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1000000000000000000000D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 3;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1000000000000000000000D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StockPal/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stockpal.holdingadvisor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1000000000000000000000D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StockPal/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stockpal.holdingadvisor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1000000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1000000000000000000000D1 /* Debug */,
+				1000000000000000000000D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1000000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1000000000000000000000D3 /* Debug */,
+				1000000000000000000000D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1000000000000000000000CE1 /* Project object */;
+}
