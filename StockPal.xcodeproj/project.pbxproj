@@ -20,16 +20,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1000000000000000000000B1 /* StockPalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockPalApp.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B3 /* DataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataService.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B4 /* AnalysisEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisEngine.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B5 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B6 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B7 /* HoldingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsListView.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B8 /* StockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailView.swift; sourceTree = "<group>"; };
-		1000000000000000000000000B9 /* AddHoldingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddHoldingView.swift; sourceTree = "<group>"; };
-		1000000000000000000000BA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1000000000000000000000B1 /* StockPalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/StockPalApp.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/Models.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B3 /* DataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/DataService.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B4 /* AnalysisEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/AnalysisEngine.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B5 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/NotificationManager.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B6 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/AppStore.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B7 /* HoldingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/HoldingsListView.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B8 /* StockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/StockDetailView.swift"; sourceTree = "<group>"; };
+		1000000000000000000000000B9 /* AddHoldingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/AddHoldingView.swift"; sourceTree = "<group>"; };
 		1000000000000000000000000BB /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		1000000000000000000000000BC /* StockPal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockPal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -49,16 +48,7 @@
 		1000000000000000000000CB1 = {
 			isa = PBXGroup;
 			children = (
-				1000000000000000000000CB2 /* StockPal */,
-				1000000000000000000000CB3 /* Frameworks */,
-				1000000000000000000000CB4 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		1000000000000000000000CB2 /* StockPal */ = {
-			isa = PBXGroup;
-			children = (
-				1000000000000000000000000B1 /* StockPalApp.swift */,
+				1000000000000000000000B1 /* StockPalApp.swift */,
 				1000000000000000000000000B2 /* Models.swift */,
 				1000000000000000000000000B3 /* DataService.swift */,
 				1000000000000000000000000B4 /* AnalysisEngine.swift */,
@@ -67,9 +57,9 @@
 				1000000000000000000000000B7 /* HoldingsListView.swift */,
 				1000000000000000000000000B8 /* StockDetailView.swift */,
 				1000000000000000000000000B9 /* AddHoldingView.swift */,
-				1000000000000000000000000BA /* Info.plist */,
+				1000000000000000000000CB3 /* Frameworks */,
+				1000000000000000000000CB4 /* Products */,
 			);
-			path = StockPal;
 			sourceTree = "<group>";
 		};
 		1000000000000000000000CB3 /* Frameworks */ = {
@@ -80,7 +70,7 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		1000000000000000000000000CB4 /* Products */ = {
+		1000000000000000000000CB4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				1000000000000000000000000BC /* StockPal.app */,
@@ -209,7 +199,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = StockPal/Info.plist;
+				INFOPLIST_FILE = "StockPal/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
@@ -231,7 +221,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = StockPal/Info.plist;
+				INFOPLIST_FILE = "StockPal/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
