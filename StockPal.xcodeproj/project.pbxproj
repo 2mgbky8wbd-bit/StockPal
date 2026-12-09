@@ -34,7 +34,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		1000000000000000000000CA2 /* Frameworks */ = {
+		100000000000000000000CA2 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -45,7 +45,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1000000000000000000000CB1 = {
+		100000000000000000000CB1 = {
 			isa = PBXGroup;
 			children = (
 				1000000000000000000000B1 /* StockPalApp.swift */,
@@ -57,12 +57,12 @@
 				1000000000000000000000000B7 /* HoldingsListView.swift */,
 				1000000000000000000000000B8 /* StockDetailView.swift */,
 				1000000000000000000000000B9 /* AddHoldingView.swift */,
-				1000000000000000000000CB3 /* Frameworks */,
-				1000000000000000000000CB4 /* Products */,
+				100000000000000000000CB3 /* Frameworks */,
+				100000000000000000000CB4 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		1000000000000000000000CB3 /* Frameworks */ = {
+		100000000000000000000CB3 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				1000000000000000000000000BB /* UserNotifications.framework */,
@@ -70,7 +70,7 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		1000000000000000000000CB4 /* Products */ = {
+		100000000000000000000CB4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				1000000000000000000000000BC /* StockPal.app */,
@@ -81,13 +81,13 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1000000000000000000000CC1 /* StockPal */ = {
+		100000000000000000000CC1 /* StockPal */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1000000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */;
+			buildConfigurationList = 100000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */;
 			buildPhases = (
-				1000000000000000000000CA1 /* Sources */,
-				1000000000000000000000CA2 /* Frameworks */,
-				1000000000000000000000CA3 /* Resources */,
+				100000000000000000000CA1 /* Sources */,
+				100000000000000000000CA2 /* Frameworks */,
+				100000000000000000000CA3 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -101,14 +101,14 @@
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		1000000000000000000000CE1 /* Project object */ = {
+		100000000000000000000CE1 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 			};
-			buildConfigurationList = 1000000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */;
+			buildConfigurationList = 100000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = zh-Hans;
 			hasScannedForEncodings = 0;
@@ -117,18 +117,18 @@
 				Base,
 				zh-Hans,
 			);
-			mainGroup = 1000000000000000000000CB1;
-			productRefGroup = 1000000000000000000000CB4 /* Products */;
+			mainGroup = 100000000000000000000CB1;
+			productRefGroup = 100000000000000000000CB4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				1000000000000000000000CC1 /* StockPal */,
+				100000000000000000000CC1 /* StockPal */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		1000000000000000000000CA3 /* Resources */ = {
+		100000000000000000000CA3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -138,7 +138,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1000000000000000000000CA1 /* Sources */ = {
+		100000000000000000000CA1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -238,7 +238,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1000000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */ = {
+		100000000000000000000CD1 /* Build configuration list for PBXProject "StockPal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1000000000000000000000D1 /* Debug */,
@@ -247,7 +247,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		1000000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */ = {
+		100000000000000000000CD2 /* Build configuration list for PBXNativeTarget "StockPal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1000000000000000000000D3 /* Debug */,
@@ -258,5 +258,5 @@
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 1000000000000000000000CE1 /* Project object */;
+	rootObject = 100000000000000000000CE1 /* Project object */;
 }
