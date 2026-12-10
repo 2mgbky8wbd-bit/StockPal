@@ -22,6 +22,20 @@ struct StockDetailView: View {
 
     private func content(_ snap: StockSnapshot) -> some View {
         List {
+            if !store.holdings.contains(where: { $0.symbol == snap.holding.symbol }) {
+                Section {
+                    Button {
+                        Task { await store.addHolding(snap.holding) }
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Image(systemName: "plus.circle.fill")
+                            Text("加入我的持仓").font(.headline)
+                            Spacer()
+                        }
+                    }
+                }
+            }
             if let q = snap.quote { quoteSection(q) }
             if let a = snap.advice { adviceSection(a) }
             flowSection(snap)
