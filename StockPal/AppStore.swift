@@ -41,6 +41,27 @@ final class AppStore: ObservableObject {
         }
     }
 
+    // MARK: - 快照查询（持仓 or 临时浏览的股票）
+
+    @Published var guestSnapshots: [String: StockSnapshot] = [:]
+
+    func snapshot(for symbol: String) -> StockSnapshot? {
+        snapshots[symbol] ?? guestSnapshots[symbol]
+    }
+
+    /// 盘面机会等非持仓股票：按需拉一份快照供详情页用
+    func loadSnapshot(for h: Holding) async {
+        guard snapshots[h.symbol] == nil, guestSnapshots[h.symbol] == nil else { return }
+        let quote = await DataService.shared.fetchQuotes(symbols: [h.symbol])[h.symbol]
+        let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
+        let advice = AnalysisEngine.analyze(quote: quote, klines: kl, code: h.code)
+        guestSnapshots[h.symbol] = StockSnapshot(holding: h, quote: quote,
+                                                  klines: kl, advice: advice)
+        if let f = await DataService.shared.fetchFundFlows(symbols: [h.symbol])[h.symbol] {
+            flows[h.symbol] = f
+        }
+    }
+
     // MARK: - 持仓管理
 
     func add(_ h: Holding) {
