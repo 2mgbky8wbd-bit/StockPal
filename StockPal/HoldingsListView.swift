@@ -172,22 +172,15 @@ struct HoldingsListView: View {
                             if store.holdings.contains(where: { $0.symbol == sym }) {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(.secondary)
-                            } else {
-                                Button {
-                                    store.add(Holding(code: code6, symbol: sym, name: hs.name))
-                                    Task { await store.refreshAll() }
-                                } label: {
-                                    Image(systemName: "plus.circle.fill")
-                                        .font(.title3)
-                                }
-                                .buttonStyle(.borderless)
                             }
+                            Image(systemName: "chevron.right")
+                                .font(.caption2).foregroundColor(Color(.systemGray4))
                         }
                     }
                 }
             }
             if store.hotStocks.isEmpty == false {
-                Text("按当日主力净流入排序，前 12 名；点 + 直接加入持仓")
+                Text("点行查看详情，详情页里可以加入持仓")
                     .font(.caption2).foregroundColor(.secondary)
             }
         }
