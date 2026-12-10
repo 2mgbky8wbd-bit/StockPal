@@ -69,6 +69,27 @@ final class AppStore: ObservableObject {
         holdings.append(h)
     }
 
+    /// 添加并只加载这一只（不全量刷新，秒出）
+    func addHolding(_ h: Holding) async {
+        guard !holdings.contains(where: { $0.symbol == h.symbol }) else { return }
+        holdings.append(h)
+        await loadOne(h)
+    }
+
+    /// 只拉单只股票的行情/K线/建议/资金（不动其他持仓）
+    func loadOne(_ h: Holding) async {
+        let quote = await DataService.shared.fetchQuotes(symbols: [h.symbol])[h.symbol]
+        let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
+        let advice = AnalysisEngine.analyze(quote: quote, klines: kl, code: h.code)
+        var hh = h
+        if let q = quote, !q.name.isEmpty { hh.name = q.name }
+        snapshots[h.symbol] = StockSnapshot(holding: hh, quote: quote,
+                                            klines: kl, advice: advice)
+        if let f = await DataService.shared.fetchFundFlows(symbols: [h.symbol])[h.symbol] {
+            flows[h.symbol] = f
+        }
+    }
+
     func delete(at offsets: IndexSet) {
         let removed = offsets.map { holdings[$0].symbol }
         holdings.remove(atOffsets: offsets)
@@ -98,16 +119,23 @@ final class AppStore: ObservableObject {
         let quotes = await DataService.shared.fetchQuotes(symbols: symbols)
 
         var snaps: [String: StockSnapshot] = [:]
-        for h in holdings {
-            var holding = h
-            if let q = quotes[h.symbol], !q.name.isEmpty {
-                holding.name = q.name
+        // K线并行拉（原来逐只串行，5只持仓要5秒+）
+        await withTaskGroup(of: (String, [KLine], Quote?).self) { group in
+            for h in holdings {
+                let q = quotes[h.symbol]
+                group.addTask {
+                    let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
+                    return (h.symbol, kl, q)
+                }
             }
-            let quote = quotes[h.symbol]
-            let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
-            let advice = AnalysisEngine.analyze(quote: quote, klines: kl, code: h.code)
-            snaps[h.symbol] = StockSnapshot(holding: holding, quote: quote,
-                                            klines: kl, advice: advice)
+            for await (sym, kl, q) in group {
+                if let h = holdings.first(where: { $0.symbol == sym }) {
+                    var hh = h
+                    if let qq = q, !qq.name.isEmpty { hh.name = qq.name }
+                    let advice = AnalysisEngine.analyze(quote: q, klines: kl, code: h.code)
+                    snaps[sym] = StockSnapshot(holding: hh, quote: q, klines: kl, advice: advice)
+                }
+            }
         }
         // 名称写回持仓
         holdings = holdings.map { h in
