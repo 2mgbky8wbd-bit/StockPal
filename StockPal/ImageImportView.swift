@@ -164,7 +164,8 @@ enum StockOCR {
             return
         }
         let request = VNRecognizeTextRequest { req, _ in
-            let observations = req.results ?? []
+            let results = req.results ?? []
+            let observations = results as? [VNRecognizedTextObservation] ?? []
             var seen = Set<String>()
             var out: [RecognizedStock] = []
             for obs in observations {
