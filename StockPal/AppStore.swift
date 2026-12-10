@@ -110,9 +110,8 @@ final class AppStore: ObservableObject {
         // A股四大指数
         cnIndex = await DataService.shared.fetchQuotes(symbols: indexSymbols)
 
-        // 盘面机会 + 持仓资金流向 + 行业板块资金流
+        // 持仓资金流向 + 行业板块资金流
         sectorFlows = await DataService.shared.fetchSectorFlows()
-        hotStocks = await DataService.shared.fetchHotStocks()
         flows = await DataService.shared.fetchFundFlows(symbols: symbols)
 
         // A股实时行情（一次请求批量拉）
@@ -179,12 +178,11 @@ final class AppStore: ObservableObject {
         }
         lastRefresh = Date()
 
-        // 每 60 秒轮询板块/机会榜/主力资金；为空时 10 秒重试
-        let needFast = sectorFlows.isEmpty || hotStocks.isEmpty
+        // 每 60 秒轮询板块/主力资金；为空时 10 秒重试
+        let needFast = sectorFlows.isEmpty
         if tickCount % 60 == 0 || (needFast && tickCount % 10 == 0) {
             let symbols2 = holdings.map { $0.symbol }
             sectorFlows = await DataService.shared.fetchSectorFlows()
-            hotStocks = await DataService.shared.fetchHotStocks()
             flows = await DataService.shared.fetchFundFlows(symbols: symbols2)
         }
     }
