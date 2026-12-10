@@ -65,11 +65,6 @@ struct HoldingsListView: View {
                     }
                 }
                 usLine
-                HStack {
-                    Text(store.portfolioSummary())
-                        .font(.footnote).foregroundColor(.secondary)
-                    Spacer()
-                }
             }
             .padding(.vertical, 4)
         }
