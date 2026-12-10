@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct StockDetailView: View {
-    let snapshot: StockSnapshot?
     let holding: Holding
+
+    @EnvironmentObject var store: AppStore
+    private var snapshot: StockSnapshot? { store.snapshots[holding.symbol] }
 
     var body: some View {
         Group {
@@ -14,8 +16,6 @@ struct StockDetailView: View {
             }
         }
     }
-
-    @EnvironmentObject var store: AppStore
 
     private func content(_ snap: StockSnapshot) -> some View {
         List {
