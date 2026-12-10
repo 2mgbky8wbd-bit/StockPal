@@ -14,6 +14,7 @@ final class AppStore: ObservableObject {
     @Published var isLoading = false
     private var tickCount = 0
     private var ticking = false
+    private var lastKlineFetch: Date?
     private var alertZones: [String: [String: Any]] = AppStore.loadZones()
     @Published var remindersOn: Bool {
         didSet {
@@ -182,33 +183,54 @@ final class AppStore: ObservableObject {
         let symbols = holdings.map { $0.symbol }
 
         // A股四大指数
-        cnIndex = await DataService.shared.fetchQuotes(symbols: indexSymbols)
+        // 四路请求并行（原来串行排队，7个请求要7秒+）
+        async let cnIdx = DataService.shared.fetchQuotes(symbols: indexSymbols)
+        async let sect = DataService.shared.fetchSectorFlows()
+        async let fl = DataService.shared.fetchFundFlows(symbols: symbols)
+        async let qs = DataService.shared.fetchQuotes(symbols: symbols)
 
-        // 持仓资金流向 + 行业板块资金流
-        sectorFlows = await DataService.shared.fetchSectorFlows()
-        flows = await DataService.shared.fetchFundFlows(symbols: symbols)
+        cnIndex = await cnIdx
+        sectorFlows = await sect
+        flows = await fl
+        let quotes = await qs
 
-        // A股实时行情（一次请求批量拉）
-        let quotes = await DataService.shared.fetchQuotes(symbols: symbols)
+        // K线 5 分钟内不重拉（日线一天才变一次），直接复用缓存
+        let klinesFresh = lastKlineFetch.map { Date().timeIntervalSince($0) < 300 } ?? false
 
         var snaps: [String: StockSnapshot] = [:]
-        // K线并行拉（原来逐只串行，5只持仓要5秒+）
-        await withTaskGroup(of: (String, [KLine], Quote?).self) { group in
+        if klinesFresh {
             for h in holdings {
-                let q = quotes[h.symbol]
-                group.addTask {
+                var hh = h
+                if let q = quotes[h.symbol], !q.name.isEmpty { hh.name = q.name }
+                if let old = snapshots[h.symbol] {
+                    snaps[h.symbol] = StockSnapshot(holding: hh, quote: quotes[h.symbol],
+                                                    klines: old.klines, advice: old.advice)
+                } else {
                     let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
-                    return (h.symbol, kl, q)
+                    let advice = AnalysisEngine.analyze(quote: quotes[h.symbol], klines: kl, code: h.code)
+                    snaps[h.symbol] = StockSnapshot(holding: hh, quote: quotes[h.symbol],
+                                                    klines: kl, advice: advice)
                 }
             }
-            for await (sym, kl, q) in group {
-                if let h = holdings.first(where: { $0.symbol == sym }) {
-                    var hh = h
-                    if let qq = q, !qq.name.isEmpty { hh.name = qq.name }
-                    let advice = AnalysisEngine.analyze(quote: q, klines: kl, code: h.code)
-                    snaps[sym] = StockSnapshot(holding: hh, quote: q, klines: kl, advice: advice)
+        } else {
+            await withTaskGroup(of: (String, [KLine], Quote?).self) { group in
+                for h in holdings {
+                    let q = quotes[h.symbol]
+                    group.addTask {
+                        let kl = await DataService.shared.fetchKlines(symbol: h.symbol)
+                        return (h.symbol, kl, q)
+                    }
+                }
+                for await (sym, kl, q) in group {
+                    if let h = holdings.first(where: { $0.symbol == sym }) {
+                        var hh = h
+                        if let qq = q, !qq.name.isEmpty { hh.name = qq.name }
+                        let advice = AnalysisEngine.analyze(quote: q, klines: kl, code: h.code)
+                        snaps[sym] = StockSnapshot(holding: hh, quote: q, klines: kl, advice: advice)
+                    }
                 }
             }
+            lastKlineFetch = Date()
         }
         // 名称写回持仓
         holdings = holdings.map { h in
