@@ -151,4 +151,61 @@ final class DataService {
             return []
         }
     }
+
+    // MARK: - 主力资金流向（腾讯榜单接口，zllr/zllc/zljlr 单位万元）
+
+    func fetchFundFlows(symbols: [String]) async -> [String: FundFlow] {
+        guard !symbols.isEmpty else { return [:] }
+        // 一次拉40只价格靠前的全A榜单，从中取持仓的资金数据
+        let urlStr = "https://proxy.finance.qq.com/cgi/cgi-bin/rank/hs/getBoardRankList?board_code=aStock&sort_type=Price&direct=down&offset=0&count=40"
+        guard let url = URL(string: urlStr) else { return [:] }
+        do {
+            let (data, _) = try await session.data(from: url)
+            guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let d = obj["data"] as? [String: Any],
+                  let arr = d["rank_list"] as? [[String: Any]] else { return [:] }
+            var out: [String: FundFlow] = [:]
+            for x in arr {
+                guard let sym = x["code"] as? String else { continue }
+                if symbols.contains(sym) {
+                    let f = FundFlow(
+                        inflow: x["zllr"] as? Double ?? 0,
+                        outflow: x["zllc"] as? Double ?? 0,
+                        net: x["zljlr"] as? Double ?? 0)
+                    out[sym] = f
+                }
+            }
+            return out
+        } catch {
+            return [:]
+        }
+    }
+
+    // MARK: - 盘面机会榜（主力净流入 + 涨幅综合）
+
+    func fetchHotStocks() async -> [HotStock] {
+        let urlStr = "https://proxy.finance.qq.com/cgi/cgi-bin/rank/hs/getBoardRankList?board_code=aStock&sort_type=Price&direct=down&offset=0&count=40"
+        guard let url = URL(string: urlStr) else { return [] }
+        do {
+            let (data, _) = try await session.data(from: url)
+            guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let d = obj["data"] as? [String: Any],
+                  let arr = d["rank_list"] as? [[String: Any]] else { return [] }
+            let stocks: [HotStock] = arr.compactMap { x in
+                guard let sym = x["code"] as? String,
+                      let name = x["name"] as? String,
+                      let price = x["zxj"] as? Double,
+                      let zdf = x["zdf"] as? Double else { return nil }
+                // 过滤 ST 和北交所
+                guard !name.contains("ST"), !sym.hasPrefix("bj") else { return nil }
+                return HotStock(symbol: sym, name: name, price: price,
+                                changePct: zdf,
+                                netInflow: x["zljlr"] as? Double ?? 0)
+            }
+            // 主力净流入降序 = 盘面机会榜
+            return Array(stocks.sorted { $0.netInflow > $1.netInflow }.prefix(12))
+        } catch {
+            return []
+        }
+    }
 }
