@@ -16,6 +16,7 @@
 		000000000000000000100007 /* HoldingsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000100011 /* HoldingsListView.swift */; };
 		000000000000000000100008 /* StockDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000100012 /* StockDetailView.swift */; };
 		000000000000000000100009 /* AddHoldingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000100013 /* AddHoldingView.swift */; };
+		000000000000000000100024 /* ImageImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000100025 /* ImageImportView.swift */; };
 		00000000000000000010000A /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000100014 /* UserNotifications.framework */; };
 /* End PBXBuildFile section */
 
@@ -29,6 +30,7 @@
 		000000000000000000100011 /* HoldingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/HoldingsListView.swift"; sourceTree = "<group>"; };
 		000000000000000000100012 /* StockDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/StockDetailView.swift"; sourceTree = "<group>"; };
 		000000000000000000100013 /* AddHoldingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/AddHoldingView.swift"; sourceTree = "<group>"; };
+		000000000000000000100025 /* ImageImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StockPal/ImageImportView.swift"; sourceTree = "<group>"; };
 		000000000000000000100014 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		000000000000000000100015 /* StockPal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockPal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -68,6 +70,7 @@
 				000000000000000000100007 /* HoldingsListView.swift in Sources */,
 				000000000000000000100008 /* StockDetailView.swift in Sources */,
 				000000000000000000100009 /* AddHoldingView.swift in Sources */,
+				000000000000000000100024 /* ImageImportView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -86,6 +89,7 @@
 				000000000000000000100011 /* HoldingsListView.swift */,
 				000000000000000000100012 /* StockDetailView.swift */,
 				000000000000000000100013 /* AddHoldingView.swift */,
+				000000000000000000100025 /* ImageImportView.swift */,
 				00000000000000000010001A /* Frameworks */,
 				00000000000000000010001B /* Products */,
 			);
