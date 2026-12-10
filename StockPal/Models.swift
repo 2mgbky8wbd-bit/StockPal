@@ -29,6 +29,17 @@ struct HotStock: Codable, Identifiable {
     var netInflow: Double    // 主力净流入（万）
 }
 
+/// 行业板块资金流条目（东财）
+struct SectorFlow: Codable, Identifiable {
+    var id: String { code }
+    var code: String         // BK1201
+    var name: String         // 电子
+    var changePct: Double    // 板块涨幅 %
+    var netInflow: Double    // 主力净流入（元）
+    var leaderName: String   // 领涨股名
+    var leaderCode: String   // 领涨股代码
+}
+
 struct Quote: Codable {
     var symbol: String
     var name: String
