@@ -70,14 +70,6 @@ struct HoldingsListView: View {
                         .font(.footnote).foregroundColor(.secondary)
                     Spacer()
                 }
-                HStack {
-                    Toggle("交易日 9:20 / 14:50 提醒", isOn: $store.remindersOn)
-                        .font(.footnote)
-                    if let d = store.lastRefresh {
-                        Text("实时 \(d.formatted(date: .omitted, time: .standard))")
-                            .font(.caption2).foregroundColor(.red)
-                    }
-                }
             }
             .padding(.vertical, 4)
         }
