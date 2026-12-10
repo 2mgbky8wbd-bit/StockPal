@@ -210,28 +210,34 @@ struct HoldingRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(holding.displayName).font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(holding.displayName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(1).fixedSize()
                 if let a = snapshot?.advice {
                     if let s = a.support {
                         Text("支\(String(format: "%.2f", s))")
                             .font(.caption2).foregroundColor(.green)
+                            .fixedSize()
                     }
                     if let r = a.resistance {
                         Text("压\(String(format: "%.2f", r))")
                             .font(.caption2).foregroundColor(.red)
+                            .fixedSize()
                     }
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: 4)
                 if let q = quote {
                     Text(String(format: "%.2f", q.current))
-                        .font(.title3.weight(.bold)).monospacedDigit()
+                        .font(.system(size: 17, weight: .bold)).monospacedDigit()
                         .foregroundColor(.primary)
-                        .frame(minWidth: 74, alignment: .trailing)
+                        .frame(minWidth: 58, alignment: .trailing)
+                        .fixedSize(horizontal: true, vertical: false)
                     Text(String(format: "%+.2f%%", q.changePct))
-                        .font(.title3.weight(.bold)).monospacedDigit()
+                        .font(.system(size: 17, weight: .bold)).monospacedDigit()
                         .foregroundColor(q.changePct >= 0 ? .red : .green)
-                        .frame(minWidth: 88, alignment: .trailing)
+                        .frame(minWidth: 66, alignment: .trailing)
+                        .fixedSize(horizontal: true, vertical: false)
                 } else {
                     Text("—").font(.title3).foregroundColor(.secondary)
                 }
