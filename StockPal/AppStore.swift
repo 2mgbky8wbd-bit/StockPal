@@ -14,6 +14,7 @@ final class AppStore: ObservableObject {
     @Published var isLoading = false
     private var tickCount = 0
     private var ticking = false
+    private var alertZones: [String: [String: Any]] = AppStore.loadZones()
     @Published var remindersOn: Bool {
         didSet {
             UserDefaults.standard.set(remindersOn, forKey: "reminders")
@@ -39,6 +40,79 @@ final class AppStore: ObservableObject {
         if let data = try? JSONEncoder().encode(holdings) {
             UserDefaults.standard.set(data, forKey: holdingsKey)
         }
+    }
+
+    // MARK: - 买卖区提醒（前台秒级 tick + 后台 fetch 共用）
+
+    /// 区位码：0中间 1支撑低吸区 2压力减仓区 3跌破支撑 4突破压力
+    static func zoneOf(price: Double, s: Double, r: Double) -> Int {
+        if price <= s * 0.992 { return 3 }
+        if price <= s * 1.008 { return 1 }
+        if price >= r * 1.008 { return 4 }
+        if price >= r * 0.992 { return 2 }
+        return 0
+    }
+
+    /// 检查并弹提醒（zones 会写回）。返回是否触发了通知。
+    @discardableResult
+    static func checkAlerts(quotes: [String: Quote], zones: inout [String: [String: Any]]) -> Bool {
+        var fired = false
+        let now = Date().timeIntervalSince1970
+        let cal = Calendar.current
+        let c = cal.dateComponents([.weekday, .hour, .minute], from: Date())
+        let wd = c.weekday ?? 0, hm = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        // 只在交易时段附近提醒（9:10-11:40 / 12:50-15:10，周一~周五）
+        let inSession = wd >= 2 && wd <= 6 && ((hm >= 550 && hm <= 700) || (hm >= 770 && hm <= 910))
+        for (sym, info) in zones {
+            guard let q = quotes[sym],
+                  let s = info["s"] as? Double, let r = info["r"] as? Double else { continue }
+            let name = (info["name"] as? String) ?? sym
+            let lastZone = (info["z"] as? Int) ?? 0
+            let lastT = (info["t"] as? Double) ?? 0
+            let z = zoneOf(price: q.current, s: s, r: r)
+            defer { zones[sym]?["z"] = z }
+            guard z != lastZone, z != 0 else { continue }
+            // 首次见到该股不弹（避免开屏轰炸），只记状态
+            if lastZone == 0 && (info["seen"] as? Bool) != true {
+                zones[sym]?["seen"] = true
+                continue
+            }
+            guard inSession, now - lastT > 900 else { continue } // 15分钟冷却
+            let msg: String
+            switch z {
+            case 1: msg = String(format: "%@ %.2f 回踩支撑%.2f，进入低吸区", name, q.current, s)
+            case 2: msg = String(format: "%@ %.2f 触及压力%.2f，减仓窗口", name, q.current, r)
+            case 3: msg = String(format: "%@ %.2f 跌破支撑%.2f，注意止损", name, q.current, s)
+            default: msg = String(format: "%@ %.2f 突破压力%.2f，趋势转强", name, q.current, r)
+            }
+            let action = (z == 1 || z == 4) ? "买点" : "卖点"
+            NotificationManager.shared.sendNow(title: "买卖提醒 · \(action)", body: msg)
+            zones[sym]?["t"] = now
+            fired = true
+        }
+        return fired
+    }
+
+    static func loadZones() -> [String: [String: Any]] {
+        (UserDefaults.standard.dictionary(forKey: "alert_zones") as? [String: [String: Any]]) ?? [:]
+    }
+
+    static func saveZones(_ zones: [String: [String: Any]]) {
+        UserDefaults.standard.set(zones, forKey: "alert_zones")
+    }
+
+    /// 从当前快照刷新提醒区数据（refreshAll 后调用）
+    func syncZones() {
+        var z = Self.loadZones()
+        for (sym, snap) in snapshots {
+            guard let a = snap.advice, let s = a.support, let r = a.resistance else { continue }
+            var info = z[sym] ?? [:]
+            info["name"] = snap.holding.displayName
+            info["s"] = s
+            info["r"] = r
+            z[sym] = info
+        }
+        Self.saveZones(z)
     }
 
     // MARK: - 快照查询（持仓 or 临时浏览的股票）
@@ -146,6 +220,8 @@ final class AppStore: ObservableObject {
         }
         snapshots = snaps
         lastRefresh = Date()
+        syncZones()
+        alertZones = Self.loadZones()
 
         if remindersOn {
             NotificationManager.shared.schedulePlan(with: portfolioSummary())
@@ -177,6 +253,12 @@ final class AppStore: ObservableObject {
             }
         }
         lastRefresh = Date()
+
+        // 买卖区实时检查（支撑/压力）
+        if !alertZones.isEmpty {
+            let fired = Self.checkAlerts(quotes: quotes, zones: &alertZones)
+            if fired { Self.saveZones(alertZones) }
+        }
 
         // 每 60 秒轮询板块/主力资金；为空时 10 秒重试
         let needFast = sectorFlows.isEmpty
