@@ -7,6 +7,8 @@ final class AppStore: ObservableObject {
     }
     @Published var snapshots: [String: StockSnapshot] = [:]
     @Published var usMarket: [String: Quote] = [:]
+    @Published var flows: [String: FundFlow] = [:]
+    @Published var hotStocks: [HotStock] = []
     @Published var lastRefresh: Date?
     @Published var isLoading = false
     @Published var remindersOn: Bool {
@@ -59,6 +61,10 @@ final class AppStore: ObservableObject {
         // 隔夜美股指数（一次请求）
         usMarket = await DataService.shared.fetchQuotes(
             symbols: ["usDJI", "usIXIC", "usINX", "usSOXX"])
+
+        // 盘面机会 + 持仓资金流向（一次请求）
+        hotStocks = await DataService.shared.fetchHotStocks()
+        flows = await DataService.shared.fetchFundFlows(symbols: symbols)
 
         // A股实时行情（一次请求批量拉）
         let symbols = holdings.map { $0.symbol }
