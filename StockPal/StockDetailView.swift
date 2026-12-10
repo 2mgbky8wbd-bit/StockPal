@@ -15,10 +15,13 @@ struct StockDetailView: View {
         }
     }
 
+    @EnvironmentObject var store: AppStore
+
     private func content(_ snap: StockSnapshot) -> some View {
         List {
             if let q = snap.quote { quoteSection(q) }
             if let a = snap.advice { adviceSection(a) }
+            flowSection(snap)
             if snap.holding.quantity > 0 { positionSection(snap) }
             if snap.klines.count >= 20 { klineSection(snap) }
         }
@@ -101,6 +104,43 @@ struct StockDetailView: View {
             Text(label).font(.caption).foregroundColor(.secondary)
             Text(value.map { String(format: "%.2f", $0) } ?? "—")
                 .font(.title3.weight(.semibold)).monospacedDigit()
+        }
+    }
+
+    // MARK: - 资金流向
+
+    private func flowSection(_ snap: StockSnapshot) -> some View {
+        Section("主力资金流向") {
+            if let f = store.flows[snap.holding.symbol] {
+                HStack {
+                    Text("主力流入").foregroundColor(.secondary)
+                    Spacer()
+                    Text(String(format: "%.0f 万", f.inflow))
+                        .monospacedDigit().foregroundColor(.red)
+                }
+                HStack {
+                    Text("主力流出").foregroundColor(.secondary)
+                    Spacer()
+                    Text(String(format: "%.0f 万", f.outflow))
+                        .monospacedDigit().foregroundColor(.green)
+                }
+                HStack {
+                    Text("主力净流入").foregroundColor(.secondary)
+                    Spacer()
+                    Text(String(format: "%+.0f 万", f.net))
+                        .font(.body.weight(.semibold)).monospacedDigit()
+                        .foregroundColor(f.net >= 0 ? .red : .green)
+                }
+                HStack {
+                    Text("解读").foregroundColor(.secondary)
+                    Spacer()
+                    Text(f.net >= 0 ? "主力今天在买，注意持续性" : "主力今天在撤，冲高谨慎")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+            } else {
+                Text("该股今日不在资金榜前列（或暂无数据）")
+                    .font(.footnote).foregroundColor(.secondary)
+            }
         }
     }
 
