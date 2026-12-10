@@ -29,7 +29,9 @@ struct Indicators {
         let lo10 = tail10.map { $0.low }.min() ?? 0
         let c = closes.last ?? 0
         func chg(_ n: Int) -> Double {
-            guard closes.count > n, let base = closes[closes.count - 1 - n], base > 0 else { return 0 }
+            guard closes.count > n else { return 0 }
+            let base = closes[closes.count - 1 - n]
+            guard base > 0 else { return 0 }
             return c / base - 1
         }
         var up = 0
