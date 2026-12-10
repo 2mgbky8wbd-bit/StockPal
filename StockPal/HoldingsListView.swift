@@ -10,8 +10,9 @@ struct HoldingsListView: View {
             List {
                 if !store.snapshots.isEmpty { summarySection }
                 holdingsSection
+                if !store.hotStocks.isEmpty { hotSection }
             }
-            .navigationTitle("持仓参谋")
+            .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { refreshButton }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -104,10 +105,59 @@ struct HoldingsListView: View {
                 NavigationLink {
                     StockDetailView(snapshot: store.snapshots[h.symbol], holding: h)
                 } label: {
-                    HoldingRow(snapshot: store.snapshots[h.symbol], holding: h)
+                    HoldingRow(snapshot: store.snapshots[h.symbol], holding: h, flow: store.flows[h.symbol])
                 }
             }
             .onDelete { store.delete(at: $0) }
+        }
+    }
+
+    // MARK: - 盘面机会榜
+
+    private var hotSection: some View {
+        Section("盘面机会 · 主力净流入榜") {
+            if store.hotStocks.isEmpty {
+                Text("下拉刷新获取").font(.footnote).foregroundColor(.secondary)
+            }
+            ForEach(store.hotStocks.prefix(10)) { hs in
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(hs.name).font(.subheadline.weight(.medium))
+                        HStack(spacing: 6) {
+                            Text(String(format: "%.2f", hs.price))
+                                .font(.caption).monospacedDigit()
+                            Text(String(format: "%+.2f%%", hs.changePct))
+                                .font(.caption).monospacedDigit()
+                                .foregroundColor(hs.changePct >= 0 ? .red : .green)
+                            Text(hs.netInflow >= 0
+                                 ? String(format: "主力+%.0f万", hs.netInflow)
+                                 : String(format: "主力%.0f万", hs.netInflow))
+                                .font(.caption2)
+                                .foregroundColor(hs.netInflow >= 0 ? .red : .green)
+                        }
+                    }
+                    Spacer()
+                    if let sym = MarketHelper.symbol(forCode: String(hs.symbol.dropFirst(2))) {
+                        if store.holdings.contains(where: { $0.symbol == sym }) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        } else {
+                            Button {
+                                store.add(Holding(code: String(hs.symbol.dropFirst(2)),
+                                                   symbol: sym, name: hs.name))
+                                Task { await store.refreshAll() }
+                            } label: {
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.title3)
+                            }
+                        }
+                    }
+                }
+            }
+            if store.hotStocks.isEmpty == false {
+                Text("按当日主力净流入排序，前 12 名；点 + 直接加入持仓")
+                    .font(.caption2).foregroundColor(.secondary)
+            }
         }
     }
 
@@ -129,6 +179,7 @@ struct HoldingsListView: View {
 struct HoldingRow: View {
     let snapshot: StockSnapshot?
     let holding: Holding
+    var flow: FundFlow?
 
     private var quote: Quote? { snapshot?.quote }
 
@@ -136,14 +187,23 @@ struct HoldingRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 Text(holding.displayName).font(.headline)
-                Text(holding.code).font(.caption).foregroundColor(.secondary)
+                HStack(spacing: 6) {
+                    Text(holding.code).font(.caption).foregroundColor(.secondary)
+                    if let f = flow {
+                        Text(f.net >= 0
+                             ? String(format: "主力+%.0f万", f.net)
+                             : String(format: "主力%.0f万", f.net))
+                            .font(.caption2)
+                            .foregroundColor(f.net >= 0 ? .red : .green)
+                    }
+                }
                 if let a = snapshot?.advice {
                     Text(a.headline)
                         .font(.caption)
                         .foregroundColor(a.score >= 70 ? .red : (a.score >= 45 ? .orange : .green))
                         .lineLimit(1)
                 } else {
-                    Text(store_placeholder)
+                    Text("待刷新")
                         .font(.caption).foregroundColor(.secondary)
                 }
             }
@@ -163,6 +223,4 @@ struct HoldingRow: View {
             }
         }
     }
-
-    private var store_placeholder: String { "待刷新" }
 }
