@@ -10,6 +10,7 @@ struct HoldingsListView: View {
             List {
                 if !store.snapshots.isEmpty { summarySection }
                 holdingsSection
+                if !store.sectorFlows.isEmpty { sectorSection }
                 if !store.hotStocks.isEmpty { hotSection }
             }
             .navigationTitle("")
@@ -28,6 +29,16 @@ struct HoldingsListView: View {
             .refreshable { await store.refreshAll() }
             .sheet(isPresented: $showScan) {
                 ImageImportView(store: store)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                Task { await store.tickQuotes() }
+            }
+            .task {
+                // 秒级实时刷新：App 在前台时每秒自动拉行情，免点击
+                while !Task.isCancelled {
+                    await store.tickQuotes()
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
             }
         }
         .navigationViewStyle(.stack)
@@ -63,8 +74,8 @@ struct HoldingsListView: View {
                     Toggle("交易日 9:20 / 14:50 提醒", isOn: $store.remindersOn)
                         .font(.footnote)
                     if let d = store.lastRefresh {
-                        Text("更新 \(d.formatted(date: .omitted, time: .shortened))")
-                            .font(.caption2).foregroundColor(.secondary)
+                        Text("实时 \(d.formatted(date: .omitted, time: .standard))")
+                            .font(.caption2).foregroundColor(.red)
                     }
                 }
             }
@@ -74,18 +85,18 @@ struct HoldingsListView: View {
 
     private var usLine: some View {
         HStack(spacing: 12) {
-            Image(systemName: "globe.asia.australia").foregroundColor(.blue)
-            usItem("纳指", "usIXIC")
-            usItem("标普", "usINX")
-            usItem("道指", "usDJI")
-            usItem("半导体", "usSOXX")
+            Image(systemName: "chart.line.uptrend.xyaxis").foregroundColor(.blue)
+            idxItem("上证", "sh000001")
+            idxItem("深成", "sz399001")
+            idxItem("创业板", "sz399006")
+            idxItem("科创50", "sh000688")
         }
         .font(.footnote)
     }
 
-    private func usItem(_ label: String, _ key: String) -> some View {
+    private func idxItem(_ label: String, _ key: String) -> some View {
         Group {
-            if let q = store.usMarket[key] {
+            if let q = store.cnIndex[key] {
                 Text("\(label) \(String(format: "%+.2f%%", q.changePct))")
                     .foregroundColor(q.changePct >= 0 ? .red : .green)
                     .monospacedDigit()
@@ -103,12 +114,41 @@ struct HoldingsListView: View {
             }
             ForEach(store.holdings) { h in
                 NavigationLink {
-                    StockDetailView(snapshot: store.snapshots[h.symbol], holding: h)
+                    StockDetailView(holding: h)
                 } label: {
                     HoldingRow(snapshot: store.snapshots[h.symbol], holding: h, flow: store.flows[h.symbol])
                 }
             }
             .onDelete { store.delete(at: $0) }
+        }
+    }
+
+    // MARK: - 行业板块资金流
+
+    private var sectorSection: some View {
+        Section("行业板块 · 主力净流入") {
+            ForEach(store.sectorFlows.prefix(10)) { sf in
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(sf.name).font(.subheadline.weight(.medium))
+                        Text("领涨 \(sf.leaderName)")
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 3) {
+                        Text(String(format: "%+.2f%%", sf.changePct))
+                            .font(.caption).monospacedDigit()
+                            .foregroundColor(sf.changePct >= 0 ? .red : .green)
+                        Text(sf.netInflow >= 0
+                             ? String(format: "主力+%.1f亿", sf.netInflow / 1e8)
+                             : String(format: "主力%.1f亿", sf.netInflow / 1e8))
+                            .font(.caption2).monospacedDigit()
+                            .foregroundColor(sf.netInflow >= 0 ? .red : .green)
+                    }
+                }
+            }
+            Text("按当日主力净流入排序，每 60 秒自动更新")
+                .font(.caption2).foregroundColor(.secondary)
         }
     }
 
