@@ -208,4 +208,30 @@ final class DataService {
             return []
         }
     }
+
+    // MARK: - 行业板块资金流（东财，主力净流入排序）
+
+    func fetchSectorFlows() async -> [SectorFlow] {
+        let urlStr = "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=12&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:90+t:2+f:!2&fields=f12,f14,f3,f62,f207,f208"
+        guard let url = URL(string: urlStr) else { return [] }
+        do {
+            let (data, _) = try await session.data(from: url)
+            guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let d = obj["data"] as? [String: Any],
+                  let arr = d["diff"] as? [[String: Any]] else { return [] }
+            return arr.compactMap { x in
+                guard let code = x["f12"] as? String,
+                      let name = x["f14"] as? String else { return nil }
+                let f3 = x["f3"] as? Double ?? 0
+                let f62 = x["f62"] as? Double ?? 0
+                return SectorFlow(code: code, name: name,
+                                  changePct: f3,
+                                  netInflow: f62,
+                                  leaderName: x["f207"] as? String ?? "-",
+                                  leaderCode: x["f208"] as? String ?? "-")
+            }
+        } catch {
+            return []
+        }
+    }
 }
