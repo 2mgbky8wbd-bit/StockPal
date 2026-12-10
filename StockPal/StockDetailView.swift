@@ -4,7 +4,7 @@ struct StockDetailView: View {
     let holding: Holding
 
     @EnvironmentObject var store: AppStore
-    private var snapshot: StockSnapshot? { store.snapshots[holding.symbol] }
+    private var snapshot: StockSnapshot? { store.snapshot(for: holding.symbol) }
 
     var body: some View {
         Group {
@@ -14,6 +14,9 @@ struct StockDetailView: View {
                 ProgressView("加载中…")
                     .navigationBarTitleDisplayMode(.inline)
             }
+        }
+        .task(id: holding.symbol) {
+            if snapshot == nil { await store.loadSnapshot(for: holding) }
         }
     }
 
