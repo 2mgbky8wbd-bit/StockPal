@@ -6,11 +6,14 @@ final class AppStore: ObservableObject {
         didSet { persist() }
     }
     @Published var snapshots: [String: StockSnapshot] = [:]
-    @Published var usMarket: [String: Quote] = [:]
+    @Published var cnIndex: [String: Quote] = [:]
     @Published var flows: [String: FundFlow] = [:]
     @Published var hotStocks: [HotStock] = []
+    @Published var sectorFlows: [SectorFlow] = []
     @Published var lastRefresh: Date?
     @Published var isLoading = false
+    private var tickCount = 0
+    private var ticking = false
     @Published var remindersOn: Bool {
         didSet {
             UserDefaults.standard.set(remindersOn, forKey: "reminders")
@@ -51,7 +54,9 @@ final class AppStore: ObservableObject {
         for s in removed { snapshots[s] = nil }
     }
 
-    // MARK: - 刷新（行情 + K线 + 建议 + 隔夜美股）
+    private let indexSymbols = ["sh000001", "sz399001", "sz399006", "sh000688"]
+
+    // MARK: - 刷新（行情 + K线 + 建议 + A股指数 + 板块资金流）
 
     func refreshAll() async {
         guard !isLoading, !holdings.isEmpty else { return }
@@ -60,11 +65,11 @@ final class AppStore: ObservableObject {
 
         let symbols = holdings.map { $0.symbol }
 
-        // 隔夜美股指数（一次请求）
-        usMarket = await DataService.shared.fetchQuotes(
-            symbols: ["usDJI", "usIXIC", "usINX", "usSOXX"])
+        // A股四大指数
+        cnIndex = await DataService.shared.fetchQuotes(symbols: indexSymbols)
 
-        // 盘面机会 + 持仓资金流向（一次请求）
+        // 盘面机会 + 持仓资金流向 + 行业板块资金流
+        sectorFlows = await DataService.shared.fetchSectorFlows()
         hotStocks = await DataService.shared.fetchHotStocks()
         flows = await DataService.shared.fetchFundFlows(symbols: symbols)
 
@@ -99,21 +104,56 @@ final class AppStore: ObservableObject {
         }
     }
 
+    // MARK: - 秒级实时刷新（只拉行情+指数，K线/建议不动；每60秒顺带刷资金流/板块）
+
+    func tickQuotes() async {
+        guard !ticking, !holdings.isEmpty else { return }
+        ticking = true
+        defer { ticking = false }
+        tickCount += 1
+
+        let symbols = holdings.map { $0.symbol }
+        var all = symbols
+        all.append(contentsOf: indexSymbols)
+        let quotes = await DataService.shared.fetchQuotes(symbols: all)
+        guard !quotes.isEmpty else { return }
+
+        for (sym, q) in quotes {
+            if indexSymbols.contains(sym) {
+                cnIndex[sym] = q
+            } else if snapshots[sym] != nil {
+                snapshots[sym]?.quote = q
+                if snapshots[sym]?.holding.name.isEmpty == true, !q.name.isEmpty {
+                    snapshots[sym]?.holding.name = q.name
+                }
+            }
+        }
+        lastRefresh = Date()
+
+        // 每 60 秒刷新一次板块资金流/机会榜/持仓主力资金
+        if tickCount % 60 == 0 {
+            let symbols2 = holdings.map { $0.symbol }
+            sectorFlows = await DataService.shared.fetchSectorFlows()
+            hotStocks = await DataService.shared.fetchHotStocks()
+            flows = await DataService.shared.fetchFundFlows(symbols: symbols2)
+        }
+    }
+
     // MARK: - 持仓总评（用于推送和首页卡片）
 
     func portfolioSummary() -> String {
         let withAdvice = snapshots.values.filter { $0.advice != nil }
         guard !withAdvice.isEmpty else {
-            return "打开持仓参谋刷新，生成今日作战计划"
+            return "打开App刷新，生成今日作战计划"
         }
         let sorted = withAdvice.sorted { ($0.advice?.score ?? 0) > ($1.advice?.score ?? 0) }
         var lines: [String] = []
 
-        // 隔夜美股
-        var usBits: [String] = []
-        if let n = usMarket["usIXIC"] { usBits.append("纳指\(String(format: "%+.2f%%", n.changePct))") }
-        if let s = usMarket["usSOXX"] { usBits.append("半导体\(String(format: "%+.2f%%", s.changePct))") }
-        if !usBits.isEmpty { lines.append("隔夜美股 " + usBits.joined(separator: " ")) }
+        // A股大盘
+        var idxBits: [String] = []
+        if let q = cnIndex["sh000001"] { idxBits.append("上证\(String(format: "%+.2f%%", q.changePct))") }
+        if let q = cnIndex["sz399006"] { idxBits.append("创业板\(String(format: "%+.2f%%", q.changePct))") }
+        if !idxBits.isEmpty { lines.append("大盘 " + idxBits.joined(separator: " ")) }
 
         if let best = sorted.first, let a = best.advice {
             lines.append("形态最好 \(best.holding.displayName)：\(a.state)，持有为主")
