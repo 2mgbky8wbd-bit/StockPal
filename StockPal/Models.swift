@@ -11,6 +11,24 @@ struct Holding: Codable, Identifiable, Equatable {
     var displayName: String { name.isEmpty ? code : name }
 }
 
+/// 主力资金流向（万元）
+struct FundFlow: Codable {
+    var inflow: Double       // 主力流入（万）
+    var outflow: Double      // 主力流出（万）
+    var net: Double          // 主力净流入（万）
+}
+
+/// 盘面机会榜条目
+struct HotStock: Codable, Identifiable {
+    var code: String { symbol }
+    var id: String { symbol }
+    var symbol: String       // sz300502
+    var name: String
+    var price: Double
+    var changePct: Double
+    var netInflow: Double    // 主力净流入（万）
+}
+
 struct Quote: Codable {
     var symbol: String
     var name: String
