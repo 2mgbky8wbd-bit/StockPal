@@ -209,30 +209,41 @@ struct HoldingRow: View {
     private var quote: Quote? { snapshot?.quote }
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(holding.displayName).font(.headline)
-                    if let a = snapshot?.advice {
-                        if let s = a.support {
-                            Text("支\(String(format: "%.2f", s))")
-                                .font(.caption2).foregroundColor(.green)
-                        }
-                        if let r = a.resistance {
-                            Text("压\(String(format: "%.2f", r))")
-                                .font(.caption2).foregroundColor(.red)
-                        }
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(holding.displayName).font(.headline)
+                if let a = snapshot?.advice {
+                    if let s = a.support {
+                        Text("支\(String(format: "%.2f", s))")
+                            .font(.caption2).foregroundColor(.green)
+                    }
+                    if let r = a.resistance {
+                        Text("压\(String(format: "%.2f", r))")
+                            .font(.caption2).foregroundColor(.red)
                     }
                 }
-                HStack(spacing: 6) {
-                    Text(holding.code).font(.caption).foregroundColor(.secondary)
-                    if let f = flow {
-                        Text(f.net >= 0
-                             ? String(format: "主力+%.0f万", f.net)
-                             : String(format: "主力%.0f万", f.net))
-                            .font(.caption2)
-                            .foregroundColor(f.net >= 0 ? .red : .green)
-                    }
+                Spacer(minLength: 8)
+                if let q = quote {
+                    Text(String(format: "%.2f", q.current))
+                        .font(.title3.weight(.bold)).monospacedDigit()
+                        .foregroundColor(.primary)
+                        .frame(minWidth: 74, alignment: .trailing)
+                    Text(String(format: "%+.2f%%", q.changePct))
+                        .font(.title3.weight(.bold)).monospacedDigit()
+                        .foregroundColor(q.changePct >= 0 ? .red : .green)
+                        .frame(minWidth: 88, alignment: .trailing)
+                } else {
+                    Text("—").font(.title3).foregroundColor(.secondary)
+                }
+            }
+            HStack(spacing: 6) {
+                Text(holding.code).font(.caption).foregroundColor(.secondary)
+                if let f = flow {
+                    Text(f.net >= 0
+                         ? String(format: "主力+%.0f万", f.net)
+                         : String(format: "主力%.0f万", f.net))
+                        .font(.caption2)
+                        .foregroundColor(f.net >= 0 ? .red : .green)
                 }
                 if let a = snapshot?.advice {
                     Text(a.headline)
@@ -242,20 +253,6 @@ struct HoldingRow: View {
                 } else {
                     Text("待刷新")
                         .font(.caption).foregroundColor(.secondary)
-                }
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 3) {
-                if let q = quote {
-                    Text(String(format: "%+.2f%%", q.changePct))
-                        .font(.title3.weight(.semibold)).monospacedDigit()
-                        .foregroundColor(q.changePct >= 0 ? .red : .green)
-                    Text(String(format: "%.2f", q.current))
-                        .font(.caption).monospacedDigit()
-                        .foregroundColor(.secondary)
-                } else {
-                    Text("—").font(.title3).foregroundColor(.secondary)
-                    Text("待刷新").font(.caption).foregroundColor(.secondary)
                 }
             }
         }
