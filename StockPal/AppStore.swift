@@ -130,8 +130,9 @@ final class AppStore: ObservableObject {
         }
         lastRefresh = Date()
 
-        // 每 60 秒刷新一次板块资金流/机会榜/持仓主力资金
-        if tickCount % 60 == 0 {
+        // 每 60 秒轮询板块/机会榜/主力资金；为空时 10 秒重试
+        let needFast = sectorFlows.isEmpty || hotStocks.isEmpty
+        if tickCount % 60 == 0 || (needFast && tickCount % 10 == 0) {
             let symbols2 = holdings.map { $0.symbol }
             sectorFlows = await DataService.shared.fetchSectorFlows()
             hotStocks = await DataService.shared.fetchHotStocks()
