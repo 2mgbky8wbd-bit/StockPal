@@ -213,7 +213,19 @@ struct HoldingRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
-                Text(holding.displayName).font(.headline)
+                HStack(spacing: 6) {
+                    Text(holding.displayName).font(.headline)
+                    if let a = snapshot?.advice {
+                        if let s = a.support {
+                            Text("支\(String(format: "%.2f", s))")
+                                .font(.caption2).foregroundColor(.green)
+                        }
+                        if let r = a.resistance {
+                            Text("压\(String(format: "%.2f", r))")
+                                .font(.caption2).foregroundColor(.red)
+                        }
+                    }
+                }
                 HStack(spacing: 6) {
                     Text(holding.code).font(.caption).foregroundColor(.secondary)
                     if let f = flow {
