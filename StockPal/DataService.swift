@@ -26,15 +26,70 @@ enum MarketHelper {
     }
 }
 
+// MARK: - 东财 IP 直连的 TLS 校验（锚定原域名）
+
+final class IPv4TLSPinnedDelegate: NSObject, URLSessionDelegate {
+    let pinnedHost: String
+    init(host: String) { pinnedHost = host }
+
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        // URL 的 host 是 IP，证书按原域名校验
+        let policy = SecPolicyCreateSSL(true, pinnedHost as CFString)
+        SecTrustSetPolicies(trust, policy)
+        var err: CFError?
+        if SecTrustEvaluateWithError(trust, &err) {
+            completionHandler(.useCredential, URLCredential(trust: trust))
+        } else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+        }
+    }
+}
+
 final class DataService {
     static let shared = DataService()
     private let session: URLSession
+    // 东财专用：强制 IPv4（其 IPv6 后端是黑洞，iOS 默认走 v6 会挂）
+    private let emSession: URLSession
 
     private init() {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 15
         cfg.timeoutIntervalForResource = 30
         session = URLSession(configuration: cfg)
+        emSession = URLSession(configuration: cfg,
+                               delegate: IPv4TLSPinnedDelegate(host: "push2.eastmoney.com"),
+                               delegateQueue: nil)
+    }
+
+    /// 容错取数：腾讯接口的数字字段全是字符串
+    static func dnum(_ x: [String: Any], _ k: String) -> Double {
+        if let v = x[k] as? Double { return v }
+        if let v = x[k] as? Int { return Double(v) }
+        if let v = x[k] as? NSNumber { return v.doubleValue }
+        if let s = x[k] as? String { return Double(s) ?? 0 }
+        return 0
+    }
+
+    /// 域名 -> 第一个 IPv4（getaddrinfo 限定 AF_INET）
+    static func resolveIPv4(_ host: String) -> String? {
+        var hints = addrinfo(ai_flags: 0, ai_family: AF_INET, ai_socktype: SOCK_STREAM,
+                            ai_protocol: IPPROTO_TCP, ai_addrlen: 0, ai_canonname: nil,
+                            ai_addr: nil, ai_next: nil)
+        var res: UnsafeMutablePointer<addrinfo>?
+        guard getaddrinfo(host, "443", &hints, &res) == 0, let first = res?.pointee else {
+            return nil
+        }
+        defer { freeaddrinfo(res) }
+        var buf = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+        guard let sa = first.ai_addr,
+              inet_ntop(AF_INET, sa, &buf, socklen_t(INET_ADDRSTRLEN)) != nil else { return nil }
+        return String(cString: buf)
     }
 
     // MARK: - GBK 解码（腾讯行情是 GBK 编码）
@@ -169,9 +224,9 @@ final class DataService {
                 guard let sym = x["code"] as? String else { continue }
                 if symbols.contains(sym) {
                     let f = FundFlow(
-                        inflow: x["zllr"] as? Double ?? 0,
-                        outflow: x["zllc"] as? Double ?? 0,
-                        net: x["zljlr"] as? Double ?? 0)
+                        inflow: Self.dnum(x, "zllr"),
+                        outflow: Self.dnum(x, "zllc"),
+                        net: Self.dnum(x, "zljlr"))
                     out[sym] = f
                 }
             }
@@ -194,13 +249,13 @@ final class DataService {
             let stocks: [HotStock] = arr.compactMap { x in
                 guard let sym = x["code"] as? String,
                       let name = x["name"] as? String,
-                      let price = x["zxj"] as? Double,
-                      let zdf = x["zdf"] as? Double else { return nil }
+                      Self.dnum(x, "zxj") > 0 else { return nil }
                 // 过滤 ST 和北交所
                 guard !name.contains("ST"), !sym.hasPrefix("bj") else { return nil }
-                return HotStock(symbol: sym, name: name, price: price,
-                                changePct: zdf,
-                                netInflow: x["zljlr"] as? Double ?? 0)
+                return HotStock(symbol: sym, name: name,
+                                price: Self.dnum(x, "zxj"),
+                                changePct: Self.dnum(x, "zdf"),
+                                netInflow: Self.dnum(x, "zljlr"))
             }
             // 主力净流入降序 = 盘面机会榜
             return Array(stocks.sorted { $0.netInflow > $1.netInflow }.prefix(12))
@@ -209,24 +264,25 @@ final class DataService {
         }
     }
 
-    // MARK: - 行业板块资金流（东财，主力净流入排序）
+    // MARK: - 行业板块资金流（东财，强制 IPv4 直连避开其死掉的 IPv6）
 
     func fetchSectorFlows() async -> [SectorFlow] {
-        let urlStr = "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=12&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:90+t:2+f:!2&fields=f12,f14,f3,f62,f207,f208"
-        guard let url = URL(string: urlStr) else { return [] }
+        let query = "pn=1&pz=12&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:90+t:2+f:!2&fields=f12,f14,f3,f62,f207,f208"
+        guard let ip = Self.resolveIPv4("push2.eastmoney.com"),
+              let url = URL(string: "https://\(ip)/api/qt/clist/get?\(query)") else { return [] }
+        var req = URLRequest(url: url)
+        req.setValue("push2.eastmoney.com", forHTTPHeaderField: "Host")
         do {
-            let (data, _) = try await session.data(from: url)
+            let (data, _) = try await emSession.data(for: req)
             guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let d = obj["data"] as? [String: Any],
                   let arr = d["diff"] as? [[String: Any]] else { return [] }
             return arr.compactMap { x in
                 guard let code = x["f12"] as? String,
                       let name = x["f14"] as? String else { return nil }
-                let f3 = x["f3"] as? Double ?? 0
-                let f62 = x["f62"] as? Double ?? 0
                 return SectorFlow(code: code, name: name,
-                                  changePct: f3,
-                                  netInflow: f62,
+                                  changePct: Self.dnum(x, "f3"),
+                                  netInflow: Self.dnum(x, "f62"),
                                   leaderName: x["f207"] as? String ?? "-",
                                   leaderCode: x["f208"] as? String ?? "-")
             }
