@@ -147,35 +147,40 @@ struct HoldingsListView: View {
                 Text("下拉刷新获取").font(.footnote).foregroundColor(.secondary)
             }
             ForEach(store.hotStocks.prefix(10)) { hs in
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(hs.name).font(.subheadline.weight(.medium))
-                        HStack(spacing: 6) {
-                            Text(String(format: "%.2f", hs.price))
-                                .font(.caption).monospacedDigit()
-                            Text(String(format: "%+.2f%%", hs.changePct))
-                                .font(.caption).monospacedDigit()
-                                .foregroundColor(hs.changePct >= 0 ? .red : .green)
-                            Text(hs.netInflow >= 0
-                                 ? String(format: "主力+%.0f万", hs.netInflow)
-                                 : String(format: "主力%.0f万", hs.netInflow))
-                                .font(.caption2)
-                                .foregroundColor(hs.netInflow >= 0 ? .red : .green)
-                        }
-                    }
-                    Spacer()
-                    if let sym = MarketHelper.symbol(forCode: String(hs.symbol.dropFirst(2))) {
-                        if store.holdings.contains(where: { $0.symbol == sym }) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        } else {
-                            Button {
-                                store.add(Holding(code: String(hs.symbol.dropFirst(2)),
-                                                   symbol: sym, name: hs.name))
-                                Task { await store.refreshAll() }
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.title3)
+                let code6 = String(hs.symbol.dropFirst(2))
+                if let sym = MarketHelper.symbol(forCode: code6) {
+                    NavigationLink {
+                        StockDetailView(holding: Holding(code: code6, symbol: sym, name: hs.name))
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(hs.name).font(.subheadline.weight(.medium))
+                                HStack(spacing: 6) {
+                                    Text(String(format: "%.2f", hs.price))
+                                        .font(.caption).monospacedDigit()
+                                    Text(String(format: "%+.2f%%", hs.changePct))
+                                        .font(.caption).monospacedDigit()
+                                        .foregroundColor(hs.changePct >= 0 ? .red : .green)
+                                    Text(hs.netInflow >= 0
+                                         ? String(format: "主力+%.0f万", hs.netInflow)
+                                         : String(format: "主力%.0f万", hs.netInflow))
+                                        .font(.caption2)
+                                        .foregroundColor(hs.netInflow >= 0 ? .red : .green)
+                                }
+                            }
+                            Spacer()
+                            if store.holdings.contains(where: { $0.symbol == sym }) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundColor(.secondary)
+                            } else {
+                                Button {
+                                    store.add(Holding(code: code6, symbol: sym, name: hs.name))
+                                    Task { await store.refreshAll() }
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.title3)
+                                }
+                                .buttonStyle(.borderless)
                             }
                         }
                     }
@@ -249,12 +254,12 @@ struct HoldingRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 if let q = quote {
-                    Text(String(format: "%.2f", q.current))
+                    Text(String(format: "%+.2f%%", q.changePct))
                         .font(.title3.weight(.semibold)).monospacedDigit()
                         .foregroundColor(q.changePct >= 0 ? .red : .green)
-                    Text(String(format: "%+.2f%%", q.changePct))
+                    Text(String(format: "%.2f", q.current))
                         .font(.caption).monospacedDigit()
-                        .foregroundColor(q.changePct >= 0 ? .red : .green)
+                        .foregroundColor(.secondary)
                 } else {
                     Text("—").font(.title3).foregroundColor(.secondary)
                     Text("待刷新").font(.caption).foregroundColor(.secondary)
