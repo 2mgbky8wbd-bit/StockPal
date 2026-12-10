@@ -3,6 +3,7 @@ import SwiftUI
 struct HoldingsListView: View {
     @EnvironmentObject var store: AppStore
     @State private var showAdd = false
+    @State private var showScan = false
 
     var body: some View {
         NavigationView {
@@ -14,13 +15,19 @@ struct HoldingsListView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { refreshButton }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { showAdd = true } label: { Image(systemName: "plus") }
+                    HStack(spacing: 14) {
+                        Button { showScan = true } label: { Image(systemName: "photo.on.rectangle") }
+                        Button { showAdd = true } label: { Image(systemName: "plus") }
+                    }
                 }
             }
             .sheet(isPresented: $showAdd) {
                 AddHoldingView(store: store)
             }
             .refreshable { await store.refreshAll() }
+            .sheet(isPresented: $showScan) {
+                ImageImportView(store: store)
+            }
         }
         .navigationViewStyle(.stack)
     }
