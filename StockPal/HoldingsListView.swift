@@ -11,7 +11,6 @@ struct HoldingsListView: View {
                 if !store.snapshots.isEmpty { summarySection }
                 holdingsSection
                 if !store.sectorFlows.isEmpty { sectorSection }
-                if !store.hotStocks.isEmpty { hotSection }
             }
             .navigationTitle("")
             .toolbar {
@@ -136,53 +135,6 @@ struct HoldingsListView: View {
             }
             Text("按当日主力净流入排序，每 60 秒自动更新")
                 .font(.caption2).foregroundColor(.secondary)
-        }
-    }
-
-    // MARK: - 盘面机会榜
-
-    private var hotSection: some View {
-        Section("盘面机会 · 主力净流入榜") {
-            if store.hotStocks.isEmpty {
-                Text("下拉刷新获取").font(.footnote).foregroundColor(.secondary)
-            }
-            ForEach(store.hotStocks.prefix(10)) { hs in
-                let code6 = String(hs.symbol.dropFirst(2))
-                if let sym = MarketHelper.symbol(forCode: code6) {
-                    NavigationLink {
-                        StockDetailView(holding: Holding(code: code6, symbol: sym, name: hs.name))
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(hs.name).font(.subheadline.weight(.medium))
-                                HStack(spacing: 6) {
-                                    Text(String(format: "%.2f", hs.price))
-                                        .font(.caption).monospacedDigit()
-                                    Text(String(format: "%+.2f%%", hs.changePct))
-                                        .font(.caption).monospacedDigit()
-                                        .foregroundColor(hs.changePct >= 0 ? .red : .green)
-                                    Text(hs.netInflow >= 0
-                                         ? String(format: "主力+%.0f万", hs.netInflow)
-                                         : String(format: "主力%.0f万", hs.netInflow))
-                                        .font(.caption2)
-                                        .foregroundColor(hs.netInflow >= 0 ? .red : .green)
-                                }
-                            }
-                            Spacer()
-                            if store.holdings.contains(where: { $0.symbol == sym }) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(.secondary)
-                            }
-                            Image(systemName: "chevron.right")
-                                .font(.caption2).foregroundColor(Color(.systemGray4))
-                        }
-                    }
-                }
-            }
-            if store.hotStocks.isEmpty == false {
-                Text("点行查看详情，详情页里可以加入持仓")
-                    .font(.caption2).foregroundColor(.secondary)
-            }
         }
     }
 
