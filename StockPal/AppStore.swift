@@ -58,6 +58,8 @@ final class AppStore: ObservableObject {
         isLoading = true
         defer { isLoading = false }
 
+        let symbols = holdings.map { $0.symbol }
+
         // 隔夜美股指数（一次请求）
         usMarket = await DataService.shared.fetchQuotes(
             symbols: ["usDJI", "usIXIC", "usINX", "usSOXX"])
@@ -67,7 +69,6 @@ final class AppStore: ObservableObject {
         flows = await DataService.shared.fetchFundFlows(symbols: symbols)
 
         // A股实时行情（一次请求批量拉）
-        let symbols = holdings.map { $0.symbol }
         let quotes = await DataService.shared.fetchQuotes(symbols: symbols)
 
         var snaps: [String: StockSnapshot] = [:]
