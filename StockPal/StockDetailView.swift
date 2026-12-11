@@ -43,6 +43,7 @@ struct StockDetailView: View {
             if let a = snap.advice { adviceSection(a) }
             flowSection(snap)
             if snap.holding.quantity > 0 { positionSection(snap) }
+            customAlertSection(snap)
             if snap.klines.count >= 20 { klineSection(snap) }
         }
         .navigationTitle(snap.holding.displayName)
