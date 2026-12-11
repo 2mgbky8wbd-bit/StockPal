@@ -109,8 +109,8 @@ final class AppStore: ObservableObject {
         guard inSession else { return false }
         for (sym, snap) in snapshots {
             guard snap.holding.quantity > 0 else { continue }
-            guard let q = quotes[sym], let kl = snap.klines, kl.count >= 20 else { continue }
-            let a = AnalysisEngine.analyze(quote: q, klines: kl, code: snap.holding.code)
+            guard let q = quotes[sym], snap.klines.count >= 20,
+                  let a = AnalysisEngine.analyze(quote: q, klines: snap.klines, code: snap.holding.code) else { continue }
             let newState = a.state
             guard !newState.isEmpty else { continue }
             if states[sym] == nil { states[sym] = newState; continue } // 首次只记录
