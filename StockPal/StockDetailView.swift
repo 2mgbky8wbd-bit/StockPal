@@ -10,89 +10,109 @@ struct StockDetailView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let snap = store.snapshots.first(where: { $0.value.holding.symbol == holding.symbol })?.value {
-                    content(snap)
-                } else {
-                    ProgressView("加载中…")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let snap = store.snapshots.first(where: { $0.value.holding.symbol == holding.symbol })?.value {
+                        header(snap)
+                        if let q = snap.quote { quoteSection(q) }
+                        if let a = snap.advice { adviceSection(a) }
+                        customAlertSection(snap)
+                        flowSection(snap)
+                        klineSection(snap)
+                    } else {
+                        ProgressView("加载中…")
+                    }
                 }
+                .padding()
             }
             .navigationTitle(holding.displayName)
             .navigationBarTitleDisplayMode(.inline)
-        }
-        .task { await store.refreshAll() }
-    }
-
-    @ViewBuilder
-    private func content(_ snap: StockSnapshot) -> some View {
-        List {
-            if let q = snap.quote { quoteSection(q) }
-            if let a = snap.advice { adviceSection(a) }
-            customAlertSection(snap)
-            flowSection(snap)
-            costSection(snap)
-            klineSection(snap)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(destination: AddHoldingView(edit: holding)) {
+                        Image(systemName: "pencil")
+                    }
+                }
+            }
         }
     }
 
-    // MARK: - 实时行情
+    private func header(_ snap: StockSnapshot) -> some View {
+        let q = snap.quote
+        return HStack {
+            if let q = q {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "%@ %.2f", holding.displayName, q.current))
+                        .font(.title2.bold())
+                        .foregroundColor(q.changePct >= 0 ? .red : .green)
+                    Text(String(format: "%+.2f%%", q.changePct))
+                        .font(.subheadline)
+                        .foregroundColor(q.changePct >= 0 ? .red : .green)
+                }
+                Spacer()
+                if let h = snap.advice?.holding {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("持仓").font(.caption2).foregroundColor(.secondary)
+                        Text(String(format: "%@ %@股 @ %.2f", h.side == .long ? "多" : "空", h.shares, h.cost))
+                            .font(.caption).monospacedDigit()
+                    }
+                }
+            } else {
+                Text(holding.displayName).font(.title2)
+            }
+        }
+    }
 
     private func quoteSection(_ q: Quote) -> some View {
-        Section(q.name) {
+        Section("行情") {
             HStack {
                 Text("现价").foregroundColor(.secondary)
                 Spacer()
-                Text(String(format: "%.2f", q.current))
-                    .font(.title2).bold().monospacedDigit()
-                    .foregroundColor(q.changePct >= 0 ? .red : .green)
+                Text(String(format: "%.2f", q.current)).font(.headline).monospacedDigit()
             }
             HStack {
                 Text("涨跌").foregroundColor(.secondary)
                 Spacer()
-                Text(String(format: "%+.2f（%+.2f%%）", q.change, q.changePct))
+                Text(String(format: "%+.2f%%", q.changePct))
                     .foregroundColor(q.changePct >= 0 ? .red : .green)
                     .monospacedDigit()
             }
             HStack {
-                Text("今开 / 最高 / 最低").foregroundColor(.secondary)
+                Text("开/高/低").foregroundColor(.secondary)
                 Spacer()
                 Text(String(format: "%.2f / %.2f / %.2f", q.open, q.high, q.low))
-                    .monospacedDigit()
+                    .font(.caption).monospacedDigit()
             }
-            HStack {
-                Text("成交量 / 换手").foregroundColor(.secondary)
-                Spacer()
-                Text(String(format: "%.0f万手 / %.2f%%", q.volume / 1e4, q.turnover))
-                    .monospacedDigit()
-            }
-            if let ts = q.timestamp {
+            if let s = q.support, let r = q.resistance {
                 HStack {
-                    Text("更新时间").foregroundColor(.secondary)
+                    Text("支撑/压力").foregroundColor(.secondary)
                     Spacer()
-                    Text(ts).font(.caption2)
+                    Text(String(format: "%.2f / %.2f", s, r))
+                        .font(.caption).monospacedDigit()
                 }
             }
         }
     }
 
-    // MARK: - 建议卡
-
     private func adviceSection(_ a: Advice) -> some View {
-        Section("体检卡") {
+        Section("体检结论") {
             HStack {
-                Text(a.judgment.displayName)
+                Circle().fill(a.level.color).frame(width: 10, height: 10)
+                Text(a.level.displayName)
                     .font(.headline)
-                    .foregroundColor(a.judgment.color)
+                    .foregroundColor(a.level.color)
                 Spacer()
-                Text(a.score, format: "%.0f 分")
-                    .font(.headline).bold()
+                Text(String(format: "%.0f 分", a.score))
+                    .font(.headline).foregroundColor(.secondary)
             }
-            if !a.details.isEmpty {
+            if !a.reasons.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    ForEach(a.details, id: \.self) { d in
-                        Text("· " + d).font(.subheadline).foregroundColor(.secondary)
-                    }
+                    ForEach(a.reasons, id: \.self) { Text("· " + $0)
+                        .font(.caption).foregroundColor(.secondary) }
                 }
+            }
+            if !a.suggestion.isEmpty {
+                Text(a.suggestion).font(.subheadline)
             }
         }
     }
@@ -146,83 +166,51 @@ struct StockDetailView: View {
         }
     }
 
-    // MARK: - 资金流
-
     private func flowSection(_ snap: StockSnapshot) -> some View {
-        Section("资金流（主力净流入）") {
+        Section("近期走势") {
             if snap.klines.isEmpty {
-                Text("暂无数据").foregroundColor(.secondary)
+                Text("暂无K线").foregroundColor(.secondary)
             } else {
-                let total = snap.klines.reduce(0.0) { $0 + $1.mainInflow }
-                HStack {
-                    Text("近 \(snap.klines.count) 日累计").foregroundColor(.secondary)
-                    Spacer()
-                    Text(String(format: "%+.0f 万", total / 1e4))
-                        .foregroundColor(total >= 0 ? .red : .green)
-                        .monospacedDigit()
-                }
-                let recent = Array(snap.klines.suffix(5).reversed())
+                let recent = Array(snap.klines.suffix(10)).reversed()
                 ForEach(recent, id: \.date) { k in
                     HStack {
-                        Text(String(k.date.suffix(5)))
-                            .font(.subheadline).monospacedDigit()
-                            .foregroundColor(.secondary)
+                        Text(k.date.suffix(5)).font(.caption2).foregroundColor(.secondary).frame(width: 42, alignment: .leading)
                         Spacer()
-                        Text(String(format: "%+.0f 万", k.mainInflow / 1e4))
-                            .font(.subheadline).monospacedDigit()
-                            .foregroundColor(k.mainInflow >= 0 ? .red : .green)
+                        Text(String(format: "%.2f", k.close)).font(.caption).monospacedDigit()
+                        Text(String(format: "%+.2f%%", k.changePct))
+                            .font(.caption2).monospacedDigit()
+                            .foregroundColor(k.changePct >= 0 ? .red : .green)
+                            .frame(width: 58, alignment: .trailing)
                     }
                 }
             }
         }
     }
-
-    // MARK: - 成本
-
-    private func costSection(_ snap: StockSnapshot) -> some View {
-        Section("成本") {
-            HStack {
-                Text("成本").foregroundColor(.secondary)
-                Spacer()
-                Text(String(format: "%.3f", snap.holding.cost)).monospacedDigit()
-            }
-            if let q = snap.quote {
-                let pnl = (q.current - snap.holding.cost) * snap.holding.quantity
-                let pnlPct = snap.holding.cost > 0 ? (q.current / snap.holding.cost - 1) * 100 : 0
-                HStack {
-                    Text("浮动盈亏").foregroundColor(.secondary)
-                    Spacer()
-                    Text(String(format: "%+.0f 元（%+.2f%%）", pnl, pnlPct))
-                        .monospacedDigit()
-                        .foregroundColor(pnl >= 0 ? .red : .green)
-                }
-            }
-        }
-    }
-
-    // MARK: - 近期走势
 
     private func klineSection(_ snap: StockSnapshot) -> some View {
-        Section("近12个交易日") {
-            let recent = Array(snap.klines.suffix(12).reversed())
-            ForEach(recent, id: \.date) { k in
-                HStack {
-                    Text(String(k.date.suffix(5)))
-                        .font(.subheadline).monospacedDigit()
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    if let prev = snap.klines.first(where: { $0.date == k.date })?.close,
-                       let idx = snap.klines.firstIndex(where: { $0.date == k.date }), idx > 0 {
-                        let pct = (k.close / snap.klines[idx - 1].close - 1) * 100
-                        Text(String(format: "%.2f  (%+.2f%%)", k.close, pct))
-                            .font(.subheadline).monospacedDigit()
-                            .foregroundColor(pct >= 0 ? .red : .green)
-                    } else {
-                        Text(String(format: "%.2f", k.close))
-                            .font(.subheadline).monospacedDigit()
-                    }
+        Section("K线") {
+            if snap.klines.isEmpty {
+                Text("暂无K线").foregroundColor(.secondary)
+            } else {
+                let recent = Array(snap.klines.suffix(30)).reversed()
+                Chart {
+                ForEach(recent, id: \.date) { k in
+                    BarMark(
+                        x: .value("日期", k.date),
+                        yStart: .value("下", k.low),
+                        yEnd: .value("上", k.high)
+                    )
+                    .foregroundColor(k.changePct >= 0 ? Color.red.opacity(0.55) : Color.green.opacity(0.55))
+                    PointMark(
+                        x: .value("日期", k.date),
+                        y: .value("收盘", k.close)
+                    )
+                    .symbolSize(CGSize(width: 5, height: 5))
+                    .foregroundColor(k.changePct >= 0 ? .red : .green)
                 }
             }
+            .frame(height: 180)
+        }
         }
     }
 }
