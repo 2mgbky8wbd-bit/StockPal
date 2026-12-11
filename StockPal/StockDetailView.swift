@@ -226,7 +226,7 @@ struct StockDetailView: View {
                         .font(.caption2).foregroundColor(.secondary).monospacedDigit()
                     Spacer()
                     Text("形态：\(a?.state ?? "—")")
-                        .font(.caption2).foregroundColor(a?.score ?? 0 >= 60 ? .red : .gray)
+                        .font(.caption2).foregroundColor((a?.score ?? 0) >= 60 ? .red : .gray)
                 }
             }
         }
