@@ -82,3 +82,14 @@ struct StockSnapshot {
     var klines: [KLine]
     var advice: Advice?
 }
+
+/// 自定义买卖提醒（用户手工设定的低吸区/减仓区价位）
+struct CustomAlert: Codable, Identifiable {
+    var id: String { symbol }
+    var symbol: String       // sh600797
+    var name: String = ""
+    var buyLow: Double?      // 低吸区下沿
+    var buyHigh: Double?     // 低吸区上沿
+    var sellLow: Double?     // 减仓区下沿
+    var sellHigh: Double?    // 减仓区上沿
+}
