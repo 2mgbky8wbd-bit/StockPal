@@ -144,7 +144,9 @@ final class AppStore: ObservableObject {
     func saveCustomAlert(symbol: String, name: String, buyZone: String, sellZone: String) {
         func parse(_ s: String) -> (Double, Double)? {
             let p = s.split(separator: "-").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
-            return p.count == 2 ? (p[0], p[1]) : nil
+            if p.count == 2 { return (p[0], p[1]) }
+            if p.count == 1, let v = p[0], v > 0 { return (v, v) }
+            return nil
         }
         var list = Self.loadCustom().filter { $0.symbol != symbol }
         var ca = CustomAlert(symbol: symbol, name: name)
