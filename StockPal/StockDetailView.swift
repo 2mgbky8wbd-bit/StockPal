@@ -267,7 +267,3 @@ struct StockDetailView: View {
         }
     }
 }
- }
-        }
-    }
-}
