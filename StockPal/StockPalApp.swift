@@ -38,6 +38,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 let quotes = await DataService.shared.fetchQuotes(symbols: syms)
                 let fired = AppStore.checkAlerts(quotes: quotes, zones: &zones)
                 if fired { AppStore.saveZones(zones) }
+                // 自定义买卖区 + 涨停开板检测（后台唤醒时同样触发）
+                AppStore.checkExtraAlerts(quotes: quotes, symbols: syms)
             }
             sem.signal()
         }
