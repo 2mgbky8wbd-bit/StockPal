@@ -145,7 +145,7 @@ final class AppStore: ObservableObject {
         func parse(_ s: String) -> (Double, Double)? {
             let p = s.split(separator: "-").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
             if p.count == 2 { return (p[0], p[1]) }
-            if p.count == 1, let v = p[0], v > 0 { return (v, v) }
+            if p.count == 1, let v = p.first, v > 0 { return (v, v) }
             return nil
         }
         var list = Self.loadCustom().filter { $0.symbol != symbol }
