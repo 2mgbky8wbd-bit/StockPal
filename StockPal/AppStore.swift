@@ -85,6 +85,48 @@ final class AppStore: ObservableObject {
         if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: limitKey) }
     }
 
+    // MARK: - 自动盯盘提醒（全自动：支/压区位 + 形态变化 + 涨停开板，无需设置）
+
+    private static let adviceStateKey = "advice_state_v1"
+
+    static func loadAdviceStates() -> [String: String] {
+        if let d = UserDefaults.standard.data(forKey: adviceStateKey),
+           let s = try? JSONDecoder().decode([String: String].self, from: d) { return s }
+        return [:]
+    }
+    static func saveAdviceStates(_ s: [String: String]) {
+        if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: adviceStateKey) }
+    }
+
+    /// 形态/诊断变化提醒：advice.state（箱体整理/拉升后整理/派发等）变化时弹通知
+    static func checkAdviceChanges(snapshots: [String: StockSnapshot], quotes: [String: Quote]) -> Bool {
+        var fired = false
+        var states = loadAdviceStates()
+        let cal = Calendar.current
+        let c = cal.dateComponents([.weekday, .hour, .minute], from: Date())
+        let wd = c.weekday ?? 0, hm = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let inSession = wd >= 2 && wd <= 6 && ((hm >= 550 && hm <= 700) || (hm >= 770 && hm <= 910))
+        guard inSession else { return false }
+        for (sym, snap) in snapshots {
+            guard snap.holding.quantity > 0 else { continue }
+            guard let q = quotes[sym], let kl = snap.klines, kl.count >= 20 else { continue }
+            let a = AnalysisEngine.analyze(quote: q, klines: kl, code: snap.holding.code)
+            let newState = a.state
+            guard !newState.isEmpty else { continue }
+            if states[sym] == nil { states[sym] = newState; continue } // 首次只记录
+            if states[sym] == newState { continue }
+            let nm = snap.holding.displayName
+            NotificationManager.shared.sendNow(
+                title: "形态变化 · \(nm)",
+                body: String(format: "%@ 诊断变化：%@ → %@（现价%.2f，%@）",
+                            nm, states[sym]!, newState, q.current, a.headline))
+            states[sym] = newState
+            fired = true
+        }
+        if fired { saveAdviceStates(states) }
+        return fired
+    }
+
     /// 涨停幅度：创业板/科创板 20%，其余 10%
     private static func limitPct(_ symbol: String) -> Double {
         let code = String(symbol.dropFirst(2))
@@ -392,6 +434,11 @@ final class AppStore: ObservableObject {
 
         // 自定义买卖区（手工价位）+ 涨停开板检测
         Self.checkExtraAlerts(quotes: quotes, symbols: symbols)
+
+        // 形态/诊断变化自动提醒（每 10 秒重算一次建议，形态变了就弹）
+        if tickCount % 10 == 0, Self.checkAdviceChanges(snapshots: snapshots, quotes: quotes) {
+            // fired
+        }
 
         // 每 60 秒轮询板块/主力资金；为空时 10 秒重试
         let needFast = sectorFlows.isEmpty
