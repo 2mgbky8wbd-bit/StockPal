@@ -3,9 +3,6 @@ import SwiftUI
 struct StockDetailView: View {
     let holding: Holding
 
-    @State var buyZone = ""
-    @State var sellZone = ""
-
     @EnvironmentObject var store: AppStore
     private var snapshot: StockSnapshot? { store.snapshot(for: holding.symbol) }
 
@@ -198,47 +195,43 @@ struct StockDetailView: View {
     // MARK: - 自定义买卖区提醒
 
     private func customAlertSection(_ snap: StockSnapshot) -> some View {
-        let list = store.customAlerts.filter { $0.symbol == holding.symbol }
-        return VStack(alignment: .leading, spacing: 8) {
+        let a = snap.advice
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("自定义买卖区").font(.headline)
+                Text("自动盯盘提醒").font(.headline)
                 Spacer()
-                Text("设置后实时监控提醒").font(.caption).foregroundColor(.gray)
+                Image(systemName: "bell.fill").foregroundColor(.green)
             }
-            if !list.isEmpty {
-                ForEach(list, id: \.id) { a in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(a.buyLow.map { String(format: "%.2f", $0) } ?? "—")
-                                .foregroundColor(.green).font(.subheadline).monospacedDigit()
-                            Text("低吸区").font(.caption2).foregroundColor(.gray)
-                            Spacer()
-                            Text(a.sellLow.map { String(format: "%.2f", $0) } ?? "—")
-                                .foregroundColor(.red).font(.subheadline).monospacedDigit()
-                            Text("卖出区").font(.caption2).foregroundColor(.gray)
-                        }
-                        Button(role: .destructive) { store.deleteCustomAlert(symbol: holding.symbol) } label: {
-                            Text("删除提醒").font(.caption2).foregroundColor(.red)
-                        }
-                    }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("已开启，无需设置：").font(.caption).foregroundColor(.gray)
+                HStack {
+                    Image(systemName: "dot.circle.fill").foregroundColor(.green).imageScale(.small)
+                    Text("回踩支撑/跌破支撑/触及压力/突破压力 → 买卖提醒")
+                        .font(.caption2).foregroundColor(.gray)
                 }
-            } else {
-                Text("还没设买卖区。填价格区间或单值，如峨眉山低吸 13.11-13.50、卖出 15.00。")
-                    .font(.caption).foregroundColor(.gray)
+                HStack {
+                    Image(systemName: "dot.circle.fill").foregroundColor(.green).imageScale(.small)
+                    Text("诊断形态变化（如 箱体整理 → 拉升）→ 形态变化提醒")
+                        .font(.caption2).foregroundColor(.gray)
+                }
+                HStack {
+                    Image(systemName: "dot.circle.fill").foregroundColor(.green).imageScale(.small)
+                    Text("涨停开板/跳水 → 涨停开板提醒")
+                        .font(.caption2).foregroundColor(.gray)
+                }
             }
-            HStack {
-                TextField("低吸区，如 13.11-13.50", text: $buyZone)
-                    .textFieldStyle(.roundedBorder).frame(width: 150)
-                TextField("卖出区，如 15.00", text: $sellZone)
-                    .textFieldStyle(.roundedBorder).frame(width: 110)
-                Button("保存") {
-                    store.saveCustomAlert(symbol: holding.symbol, name: holding.displayName,
-                                        buyZone: buyZone, sellZone: sellZone)
+            if let s = a?.support, let r = a?.resistance {
+                HStack {
+                    Text("当前监控：低吸 \(String(format: "%.2f", s)) / 减仓 \(String(format: "%.2f", r))")
+                        .font(.caption2).foregroundColor(.secondary).monospacedDigit()
+                    Spacer()
+                    Text("形态：\(a?.state ?? "—")")
+                        .font(.caption2).foregroundColor(a?.score ?? 0 >= 60 ? .red : .gray)
                 }
-                .buttonStyle(.bordered).font(.subheadline)
             }
         }
         .padding(.top, 4)
+        .padding(.bottom, 4)
     }
 
     // MARK: - 近期走势
