@@ -164,6 +164,7 @@ final class AppStore: ObservableObject {
     @discardableResult
     static func checkAlerts(quotes: [String: Quote], zones: inout [String: [String: Any]]) -> Bool {
         var fired = false
+        let now = Date().timeIntervalSince1970
         let cal = Calendar.current
         let c = cal.dateComponents([.weekday, .hour, .minute], from: Date())
         let wd = c.weekday ?? 0, hm = (c.hour ?? 0) * 60 + (c.minute ?? 0)
