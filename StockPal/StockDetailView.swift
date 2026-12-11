@@ -11,7 +11,7 @@ struct StockDetailView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let snap = store.snapshots.first(where: { $0.holding.symbol == holding.symbol }) {
+                if let snap = store.snapshots.first(where: { $0.value.holding.symbol == holding.symbol })?.value {
                     content(snap)
                 } else {
                     ProgressView("加载中…")
