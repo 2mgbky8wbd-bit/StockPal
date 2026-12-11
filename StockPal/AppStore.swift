@@ -12,6 +12,7 @@ final class AppStore: ObservableObject {
     @Published var sectorFlows: [SectorFlow] = []
     @Published var lastRefresh: Date?
     @Published var isLoading = false
+    @Published var customAlerts: [CustomAlert] = AppStore.loadCustom()
     private var tickCount = 0
     private var ticking = false
     private var lastKlineFetch: Date?
@@ -54,11 +55,115 @@ final class AppStore: ObservableObject {
         return 0
     }
 
+    // MARK: - 自定义买卖提醒（手工价位）+ 涨停开板检测
+
+    private static let cdKey = "custom_cds_v1"
+    private static let limitKey = "limit_state_v1"
+
+    static func loadCustom() -> [CustomAlert] {
+        if let d = UserDefaults.standard.data(forKey: "custom_alerts_v1"),
+           let l = try? JSONDecoder().decode([CustomAlert].self, from: d) { return l }
+        return []
+    }
+    static func saveCustom(_ list: [CustomAlert]) {
+        if let d = try? JSONEncoder().encode(list) { UserDefaults.standard.set(d, forKey: "custom_alerts_v1") }
+    }
+    static func loadCustomCds() -> [String: Double] {
+        if let d = UserDefaults.standard.data(forKey: cdKey),
+           let c = try? JSONDecoder().decode([String: Double].self, from: d) { return c }
+        return [:]
+    }
+    static func saveCustomCds(_ c: [String: Double]) {
+        if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: cdKey) }
+    }
+    static func loadLimitState() -> [String: Bool] {
+        if let d = UserDefaults.standard.data(forKey: limitKey),
+           let s = try? JSONDecoder().decode([String: Bool].self, from: d) { return s }
+        return [:]
+    }
+    static func saveLimitState(_ s: [String: Bool]) {
+        if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: limitKey) }
+    }
+
+    /// 涨停幅度：创业板/科创板 20%，其余 10%
+    private static func limitPct(_ symbol: String) -> Double {
+        let code = String(symbol.dropFirst(2))
+        return (code.hasPrefix("30") || code.hasPrefix("68")) ? 19.9 : 9.9
+    }
+
+    /// 自定义买卖区提醒 + 涨停开板检测（前台 tick 与后台 fetch 共用）
+    @discardableResult
+    static func checkExtraAlerts(quotes: [String: Quote], symbols: [String]) -> Bool {
+        var fired = false
+        let now = Date().timeIntervalSince1970
+        let cal = Calendar.current
+        let c = cal.dateComponents([.weekday, .hour, .minute], from: Date())
+        let wd = c.weekday ?? 0, hm = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let inSession = wd >= 2 && wd <= 6 && ((hm >= 550 && hm <= 700) || (hm >= 770 && hm <= 910))
+
+        // ① 自定义买卖区（进入区间即提醒，15 分钟冷却）
+        var cds = loadCustomCds()
+        for ca in loadCustom() {
+            guard let q = quotes[ca.symbol] else { continue }
+            let nm = ca.name.isEmpty ? ca.symbol : ca.name
+            if let lo = ca.buyLow, let hi = ca.buyHigh, q.current >= lo, q.current <= hi,
+               inSession, now - (cds[ca.symbol + "_buy"] ?? 0) > 900 {
+                NotificationManager.shared.sendNow(
+                    title: "买卖提醒 · 买点",
+                    body: String(format: "%@ %.2f 进入低吸区 %.2f-%.2f，按计划执行", nm, q.current, lo, hi))
+                cds[ca.symbol + "_buy"] = now; fired = true
+            }
+            if let lo = ca.sellLow, let hi = ca.sellHigh, q.current >= lo, q.current <= hi,
+               inSession, now - (cds[ca.symbol + "_sell"] ?? 0) > 900 {
+                NotificationManager.shared.sendNow(
+                    title: "买卖提醒 · 卖点",
+                    body: String(format: "%@ %.2f 进入减仓区 %.2f-%.2f，按计划执行", nm, q.current, lo, hi))
+                cds[ca.symbol + "_sell"] = now; fired = true
+            }
+        }
+        if fired { saveCustomCds(cds) }
+
+        // ② 涨停开板检测（封板→开板瞬间提醒）
+        var state = loadLimitState()
+        for sym in symbols {
+            guard let q = quotes[sym], q.changePct.isFinite else { continue }
+            let atLimit = q.changePct >= limitPct(sym)
+            if let was = state[sym], was, !atLimit {
+                NotificationManager.shared.sendNow(
+                    title: "涨停开板提醒",
+                    body: String(format: "%@ %.2f 开板（%.2f%%），放量换手看承接——分歧转一致的关键时刻",
+                                q.name.isEmpty ? sym : q.name, q.current, q.changePct))
+                fired = true
+            }
+            state[sym] = atLimit
+        }
+        if fired { saveLimitState(state) }
+        return fired
+    }
+
+    func saveCustomAlert(symbol: String, name: String, buyZone: String, sellZone: String) {
+        func parse(_ s: String) -> (Double, Double)? {
+            let p = s.split(separator: "-").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+            return p.count == 2 ? (p[0], p[1]) : nil
+        }
+        var list = Self.loadCustom().filter { $0.symbol != symbol }
+        var ca = CustomAlert(symbol: symbol, name: name)
+        if let (lo, hi) = parse(buyZone) { ca.buyLow = lo; ca.buyHigh = hi }
+        if let (lo, hi) = parse(sellZone) { ca.sellLow = lo; ca.sellHigh = hi }
+        list.append(ca)
+        Self.saveCustom(list)
+        customAlerts = list
+    }
+
+    func deleteCustomAlert(symbol: String) {
+        customAlerts = Self.loadCustom().filter { $0.symbol != symbol }
+        Self.saveCustom(customAlerts)
+    }
+
     /// 检查并弹提醒（zones 会写回）。返回是否触发了通知。
     @discardableResult
     static func checkAlerts(quotes: [String: Quote], zones: inout [String: [String: Any]]) -> Bool {
         var fired = false
-        let now = Date().timeIntervalSince1970
         let cal = Calendar.current
         let c = cal.dateComponents([.weekday, .hour, .minute], from: Date())
         let wd = c.weekday ?? 0, hm = (c.hour ?? 0) * 60 + (c.minute ?? 0)
@@ -281,6 +386,9 @@ final class AppStore: ObservableObject {
             let fired = Self.checkAlerts(quotes: quotes, zones: &alertZones)
             if fired { Self.saveZones(alertZones) }
         }
+
+        // 自定义买卖区（手工价位）+ 涨停开板检测
+        Self.checkExtraAlerts(quotes: quotes, symbols: symbols)
 
         // 每 60 秒轮询板块/主力资金；为空时 10 秒重试
         let needFast = sectorFlows.isEmpty
