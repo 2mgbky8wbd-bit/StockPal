@@ -208,10 +208,12 @@ struct StockDetailView: View {
                 ForEach(list, id: \.id) { a in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(a.buyZone ?? "—").foregroundColor(.green).font(.subheadline).monospacedDigit()
+                            Text(a.buyLow.map { String(format: "%.2f", $0) } ?? "—")
+                                .foregroundColor(.green).font(.subheadline).monospacedDigit()
                             Text("低吸区").font(.caption2).foregroundColor(.gray)
                             Spacer()
-                            Text(a.sellZone ?? "—").foregroundColor(.red).font(.subheadline).monospacedDigit()
+                            Text(a.sellLow.map { String(format: "%.2f", $0) } ?? "—")
+                                .foregroundColor(.red).font(.subheadline).monospacedDigit()
                             Text("卖出区").font(.caption2).foregroundColor(.gray)
                         }
                         Button(role: .destructive) { store.deleteCustomAlert(symbol: holding.symbol) } label: {
