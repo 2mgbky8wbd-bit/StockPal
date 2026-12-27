@@ -1,0 +1,79 @@
+name: AdBlockTroll
+options:
+  bundleIdPrefix: com.muse
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  AdBlockTroll:
+    type: application
+    platform: iOS
+    sources:
+      - AdBlockTroll
+      - Shared
+    dependencies:
+      - target: PacketTunnel
+        embed: true
+    info:
+      path: AdBlockTroll/Info.plist
+      properties:
+        CFBundleDisplayName: 去广告
+        CFBundleName: AdBlockTroll
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIStatusBarStyle: UIStatusBarStyleDarkContent
+    entitlements:
+      path: AdBlockTroll/AdBlockTroll.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+        com.apple.developer.networking.vpn.api:
+          - allow-vpn
+        com.apple.security.application-groups:
+          - group.com.muse.adblocktroll
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.muse.adblocktroll
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: AdBlockTroll/Info.plist
+  PacketTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - PacketTunnel
+      - Shared
+    info:
+      path: PacketTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: 去广告隧道
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: PacketTunnel.PacketTunnelProvider
+    entitlements:
+      path: PacketTunnel/PacketTunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+        com.apple.developer.networking.vpn.api:
+          - allow-vpn
+        com.apple.security.application-groups:
+          - group.com.muse.adblocktroll
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.muse.adblocktroll.tunnel
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        INFOPLIST_FILE: PacketTunnel/Info.plist
+        SKIP_INSTALL: "YES"
