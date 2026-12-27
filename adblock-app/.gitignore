@@ -1,0 +1,12 @@
+build/
+Payload/
+*.ipa
+*.tipa
+AdBlockTroll.xcodeproj/
+AdBlockTroll/Info.plist
+AdBlockTroll/AdBlockTroll.entitlements
+PacketTunnel/Info.plist
+PacketTunnel/PacketTunnel.entitlements
+AdBlockTroll/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+dist/
+.DS_Store
