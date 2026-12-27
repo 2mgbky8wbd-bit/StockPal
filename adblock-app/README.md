@@ -39,3 +39,5 @@ bash scripts/package.sh   # ldid 假签名 + 打包 .ipa/.tipa
 ```
 
 也可以直接推到 GitHub，Actions 的 macOS 机器会自动构建并发布 Release。普通免费 Apple ID 签名会丢掉 Network Extension 权限装了也开不了，必须巨魔安装（或付费开发者账号签名）。
+
+<!-- build retry 2026-12-27 -->
