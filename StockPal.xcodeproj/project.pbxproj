@@ -7,27 +7,27 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AD000000000000000000000B /* AdBlockTrollApp.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000001 /* AdBlockTrollApp.swift */; };
+		AD000000000000000000000B /* ShiftReminderApp.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000001 /* ShiftReminderApp.swift */; };
 		AD000000000000000000000C /* ContentView.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000002 /* ContentView.swift */; };
-		AD000000000000000000000D /* TunnelManager.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000003 /* TunnelManager.swift */; };
-		AD000000000000000000000E /* Blocklist.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000004 /* Blocklist.swift */; };
+		AD000000000000000000000D /* Models.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000003 /* Models.swift */; };
+		AD000000000000000000000E /* Models.swift in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000004 /* Models.swift */; };
 		AD000000000000000000000F /* Assets.xcassets in app */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000006 /* Assets.xcassets */; };
-		AD0000000000000000000010 /* PacketTunnelProvider.swift in tun */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000005 /* PacketTunnelProvider.swift */; };
-		AD0000000000000000000011 /* Blocklist.swift in tun */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000004 /* Blocklist.swift */; };
-		AD0000000000000000000012 /* PacketTunnel.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AD000000000000000000000A /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AD0000000000000000000010 /* ShiftWidget.swift in tun */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000005 /* ShiftWidget.swift */; };
+		AD0000000000000000000011 /* Models.swift in tun */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000004 /* Models.swift */; };
+		AD0000000000000000000012 /* ShiftWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AD000000000000000000000A /* ShiftWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		AD0000000000000000000001 /* AdBlockTrollApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "adblock-app/AdBlockTroll/AdBlockTrollApp.swift"; sourceTree = "<group>"; };
-		AD0000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "adblock-app/AdBlockTroll/ContentView.swift"; sourceTree = "<group>"; };
-		AD0000000000000000000003 /* TunnelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "adblock-app/AdBlockTroll/TunnelManager.swift"; sourceTree = "<group>"; };
-		AD0000000000000000000004 /* Blocklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "adblock-app/Shared/Blocklist.swift"; sourceTree = "<group>"; };
-		AD0000000000000000000005 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "adblock-app/PacketTunnel/PacketTunnelProvider.swift"; sourceTree = "<group>"; };
-		AD0000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "adblock-app/AdBlockTroll/Assets.xcassets"; sourceTree = "<group>"; };
-		AD0000000000000000000007 /* Info.plist (app) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "adblock-app/AdBlockTroll/Info.plist"; sourceTree = "<group>"; };
-		AD0000000000000000000008 /* Info.plist (tunnel) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "adblock-app/PacketTunnel/Info.plist"; sourceTree = "<group>"; };
+		AD0000000000000000000001 /* ShiftReminderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "shift-reminder-ios/ShiftReminder/ShiftReminderApp.swift"; sourceTree = "<group>"; };
+		AD0000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "shift-reminder-ios/ShiftReminder/ContentView.swift"; sourceTree = "<group>"; };
+		AD0000000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "shift-reminder-ios/Shared/Models.swift"; sourceTree = "<group>"; };
+		AD0000000000000000000004 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "shift-reminder-ios/Shared/Models.swift"; sourceTree = "<group>"; };
+		AD0000000000000000000005 /* ShiftWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "shift-reminder-ios/ShiftWidget/ShiftWidget.swift"; sourceTree = "<group>"; };
+		AD0000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "shift-reminder-ios/ShiftReminder/Assets.xcassets"; sourceTree = "<group>"; };
+		AD0000000000000000000007 /* Info.plist (app) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "shift-reminder-ios/ShiftReminder/Info.plist"; sourceTree = "<group>"; };
+		AD0000000000000000000008 /* Info.plist (tunnel) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "shift-reminder-ios/ShiftWidget/Info.plist"; sourceTree = "<group>"; };
 		AD0000000000000000000009 /* StockPal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockPal.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AD000000000000000000000A /* PacketTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PacketTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD000000000000000000000A /* ShiftWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShiftWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 		AD0000000000000000000013 /* Sources */ = {
@@ -37,7 +37,6 @@
 				AD000000000000000000000B,
 				AD000000000000000000000C,
 				AD000000000000000000000D,
-				AD000000000000000000000E,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -102,7 +101,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "python3 \"$SRCROOT/adblock-app/scripts/make_icon.py\"\n";
+			shellScript = "python3 \"$SRCROOT/shift-reminder-ios/scripts/make_icon.py\"\n";
 		};
 		AD0000000000000000000018 /* Package and Publish IPA */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -117,16 +116,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "bash \"$SRCROOT/adblock-app/scripts/publish.sh\"\n";
+			shellScript = "bash \"$SRCROOT/shift-reminder-ios/scripts/publish.sh\"\n";
 		};
 		AD000000000000000000001C = {
 			isa = PBXGroup;
 			children = (
-				AD0000000000000000000001 /* AdBlockTrollApp.swift */,
+				AD0000000000000000000001 /* ShiftReminderApp.swift */,
 				AD0000000000000000000002 /* ContentView.swift */,
-				AD0000000000000000000003 /* TunnelManager.swift */,
-				AD0000000000000000000004 /* Blocklist.swift */,
-				AD0000000000000000000005 /* PacketTunnelProvider.swift */,
+				AD0000000000000000000003 /* Models.swift */,
+				AD0000000000000000000004 /* Models.swift */,
+				AD0000000000000000000005 /* ShiftWidget.swift */,
 				AD0000000000000000000006 /* Assets.xcassets */,
 				AD0000000000000000000007 /* Info.plist (app) */,
 				AD0000000000000000000008 /* Info.plist (tunnel) */,
@@ -138,7 +137,7 @@
 			isa = PBXGroup;
 			children = (
 				AD0000000000000000000009 /* StockPal.app */,
-				AD000000000000000000000A /* PacketTunnel.appex */,
+				AD000000000000000000000A /* ShiftWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -148,11 +147,11 @@
 			containerPortal = AD0000000000000000000022 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AD000000000000000000001F;
-			remoteInfo = PacketTunnel;
+			remoteInfo = ShiftWidget;
 		};
 		AD0000000000000000000021 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AD000000000000000000001F /* PacketTunnel */;
+			target = AD000000000000000000001F /* ShiftWidget */;
 			targetProxy = AD0000000000000000000020 /* PBXContainerItemProxy */;
 		};
 		AD000000000000000000001E /* StockPal */ = {
@@ -176,7 +175,7 @@
 			productReference = AD0000000000000000000009;
 			productType = "com.apple.product-type.application";
 		};
-		AD000000000000000000001F /* PacketTunnel */ = {
+		AD000000000000000000001F /* ShiftWidget */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AD000000000000000000002B /* Build configuration list for PBXNativeTarget "PacketTunnel" */;
 			buildPhases = (
@@ -188,8 +187,8 @@
 			);
 			dependencies = (
 			);
-			name = PacketTunnel;
-			productName = PacketTunnel;
+			name = ShiftWidget;
+			productName = ShiftWidget;
 			productReference = AD000000000000000000000A;
 			productType = "com.apple.product-type.app-extension";
 		};
@@ -213,7 +212,7 @@
 			projectRoot = "";
 			targets = (
 				AD000000000000000000001E /* StockPal */,
-				AD000000000000000000001F /* PacketTunnel */,
+				AD000000000000000000001F /* ShiftWidget */,
 			);
 		};
 		AD0000000000000000000023 /* Debug */ = {
@@ -258,17 +257,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = adblock-app/AdBlockTroll/AdBlockTroll.entitlements;
+				CODE_SIGN_ENTITLEMENTS = shift-reminder-ios/ShiftReminder/ShiftReminder.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = adblock-app/AdBlockTroll/Info.plist;
+				INFOPLIST_FILE = shift-reminder-ios/ShiftReminder/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.muse.adblocktroll;
-				PRODUCT_MODULE_NAME = AdBlockTroll;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muse.shiftreminder;
+				PRODUCT_MODULE_NAME = ShiftReminder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -280,17 +279,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = adblock-app/AdBlockTroll/AdBlockTroll.entitlements;
+				CODE_SIGN_ENTITLEMENTS = shift-reminder-ios/ShiftReminder/ShiftReminder.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = adblock-app/AdBlockTroll/Info.plist;
+				INFOPLIST_FILE = shift-reminder-ios/ShiftReminder/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.muse.adblocktroll;
-				PRODUCT_MODULE_NAME = AdBlockTroll;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muse.shiftreminder;
+				PRODUCT_MODULE_NAME = ShiftReminder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -302,17 +301,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = adblock-app/PacketTunnel/PacketTunnel.entitlements;
+				CODE_SIGN_ENTITLEMENTS = shift-reminder-ios/ShiftWidget/ShiftWidget.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = adblock-app/PacketTunnel/Info.plist;
+				INFOPLIST_FILE = shift-reminder-ios/ShiftWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.muse.adblocktroll.tunnel;
-				PRODUCT_MODULE_NAME = PacketTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muse.shiftreminder.widget;
+				PRODUCT_MODULE_NAME = ShiftWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -325,17 +324,17 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = adblock-app/PacketTunnel/PacketTunnel.entitlements;
+				CODE_SIGN_ENTITLEMENTS = shift-reminder-ios/ShiftWidget/ShiftWidget.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = adblock-app/PacketTunnel/Info.plist;
+				INFOPLIST_FILE = shift-reminder-ios/ShiftWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.muse.adblocktroll.tunnel;
-				PRODUCT_MODULE_NAME = PacketTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muse.shiftreminder.widget;
+				PRODUCT_MODULE_NAME = ShiftWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
