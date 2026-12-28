@@ -7,3 +7,5 @@
 构建：XcodeGen 生成工程，GitHub Actions macos-14 未签名构建 + ldid 假签名打包 .tipa，巨魔 TrollStore 安装。iOS 15+。
 
 构建重试标记 1。
+
+构建重试标记 2。
